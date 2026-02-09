@@ -1,0 +1,818 @@
+---
+title: "Wahrscheinlichkeits-Theorie (optional)"
+output: 
+  learnr::tutorial:
+    progressive: true
+    df_print: tibble
+runtime: shiny_prerendered
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r, echo = FALSE, warning = FALSE, message = FALSE}
+# dir.create("www")
+# download.file("https://drive.google.com/uc?export=download&id=1DWzq84xLeSemPGTnUr3s9pcGqt8YVbPR", "www/im_head.png", overwrite = T)
+# download.file("https://drive.google.com/uc?export=download&id=1b5X_zIBLkhXwReSBbJYbExfgmJaiAU9h", "www/allbus2018.sav", overwrite = T)
+# download.file("https://drive.google.com/uc?export=download&id=1QMrNIdL_M78MnqiiHPzr-sPwf0VrVj2X", "www/FB_ALLBUS2018.pdf", overwrite = T)
+```
+
+```{r setup, include=FALSE}
+setwd("/srv/shiny-server/3_wkeit/")
+library(learnr)
+library(tidyverse)
+library(haven)
+library(kableExtra)
+library(graphics)
+library(ggplot2)
+knitr::opts_chunk$set(echo = FALSE)
+
+factors <- c("sex", "eastwest", "sm03", "pv01", "pv03")
+num <- c("age", "lm14", "ps01")
+
+data_allbus2018 <- read_spss("www/allbus2018.sav")
+
+data_allbus2018 = data_allbus2018%>%
+  mutate_at( vars(factors), as_factor)%>%
+  mutate_at( vars(num), as.numeric)
+
+data <- data_allbus2018[,c("respid", "sex", "age", "eastwest", "lm14", "sm03","pv01", "pv03", "ps01")]
+```
+
+```{r im_head, echo=FALSE, fig.cap = "3. Begleitseminar", out.width = '100%'}
+knitr::include_graphics("www/im_head.png")
+```
+
+## Inhalt der Vorlesung
+
+In diesem Begleitseminar werden wir verschiedene Inhalte der Vorlesung
+nochmals wiederholen und etwas genauer auf verschiedene Aspekte
+eingehen. In diesem Sinne sind die ersten beiden Teile eine theoretische
+Aufarbeitung der Vorlesungsinhalte und sollen Ihnen beim weiteren
+Verständnis helfen. Sie müssen diese Teile nicht zeitaufwändig
+durcharbeiten, sie dienen lediglich als Angebot. In den Teilen drei und
+vier werden wir nochmals auf Wahrscheinlichkeitsverteilungen von
+diskreten und stetigen Zufallsvariablen eingehen. Auch hier finden Sie
+nützliche Hinweise zum tiefergehenden Verständnis.
+
+## *Theorie* - Zufallsereignisse
+
+### Begriffe
+
+Zur kurzen Wiederholung der Vorlesungsinhalte möchten wir hier nochmals
+ein paar zentrale Begriffe aufgreifen. Analog zur Vorlesung wollen wir
+diese anhand des Münzwurfes beschreiben.
+
+-   **Zufallsvorgänge**: »Vorgänge, die zu unvorhersehbaren und sich
+    gegenseitig ausschließenden Ergebnissen führen«
+    -   Zum Beispiel stellt das Werfen einer Münze einen Zufallsvorgang
+        dar. Wir können vorher nicht sagen, auf welcher Seite die Münze
+        liegen bleibt (**unvorhersehbar**). Wir wissen aber, dass am
+        Ende entweder »Kopf« (K) oder »Zahl« (Z) nach oben zeigen wird
+        (wenn wir den Rand ausschließen), *entweder oder* heißt hier,
+        dass nicht beides gleichzeitig eintreten kann (**sich
+        gegenseitig ausschließend**).
+    -   *Notiz: Ein Zufallsvorgang kann auch aus mehrmaligem Werfen
+        einer Münze, oder dem Werfen mehrerer Münzen bestehen*
+-   **Zufallsexperiment**: »Durchführung eines Zufallsvorgangs unter
+    kontrollierten Bedingungen«
+-   **Ergebnisraum**: »Verschiedene mögliche Ergebnisse eines
+    Zufallsvorgangs«
+    -   Beim einmaligen Münzwurf wissen wir, dass das Ergebnis entweder
+        »Kopf« (K) oder »Zahl« (Z) sein wird. Im Ergebnisraum dieses
+        Zufallsvorgangs, den wir im Allgemeinen $\Omega$ (groß Omega)
+        nennen, müssen wir also nur diese zwei Ergebnisse sammeln /
+        auflisten: $\Omega = \{K, Z\}$
+    -   Besteht unser Experiment (und damit unser Zufallsvorgang) aus
+        dem 2-maligen Werfen der Münze, so sind auch zusätzliche
+        Ergebnisse möglich. Für jede einzelne Münze gilt wieder, dass
+        sie entweder »Kopf« (K) oder »Zahl« (Z) zeigen wird. Allerdings
+        ist damit der Vorgang noch nicht beendet. Ein Ergebnis
+        beinhaltet das gesamte Experiment, also hier beide Würfe. Bei
+        dem Ergebnis »Z« würde man sich also sofort fragen, was denn mit
+        der anderen Münze geschehen ist. Ein richtiges Ergebnis könnte
+        also z.B. »(Z, K)« lauten, bei dem die erste Münze »Zahl« und
+        die zweite »Kopf« zeigt. Im Ergebnisraum müssen wir nun wieder
+        alle möglichen Ergebnisse sammeln:
+        $\Omega = \{(Z, Z), (Z, K), (K, Z), (K, K)\}$
+-   **Ergebnis**: »Ausgang eines Zufallsvorgangs«
+    -   Ein Ergebnis ist ein einzelnes (alleinstehendes) Ergebnis eines
+        Zufallsvorgangs. Beim einmaligen Münzwurf könnte das »K« sein,
+        beim zweimaligen Münzwurf z.B. (Z, K). Einzelne Ergebnisse
+        nennen wir $\omega$ (klein Omega).
+-   **Ereignis**: »Zusammenfassung verschiedener Ergebnisse«
+    -   Oft ist man nicht nur an einem einzelnen Ergebnis interessiert,
+        sondern fasst mehrere Ergebnisse zu einem Ereignis zusammen
+        (nennen wir es $A$). Beim zweimaligen Münzwurf könnte ein
+        Ereignis also folgendes sein: $A$ = »Beim ersten Wurf kommt
+        Kopf«. Hierfür fassen wir nun alle einzelnen Ergebnisse
+        zusammen, die zu diesem Ereignis passen, also
+        $A = \{(K, Z), (K, K)\}$.
+
+------------------------------------------------------------------------
+
+#### Exkurs: Mengen (Mengennotation)
+
+*Mengen* sind mathematische Konstrukte, die man sich als Schubladen
+vorstellen kann. Die Schublade hat einen Namen und enthält *Elemente*
+(z.B. verschiedene Socken). Die einzige Eigenschaft der *Elemente*
+(Socken) ist, dass Sie in der *Menge* (Schublade) enthalten sind. Eine
+Reihenfolge ist hier erstmal nicht vorhanden.
+
+Der Ergebnisraum $\Omega$ (groß Omega) ist eine solche Menge. Diese
+Schublade ($\Omega$) beinhaltet als Elemente die einzelnen (und alle
+möglichen!) Ergebnisse des Zufallsexperiments, unabhängig von einer
+Reihenfolge der Elemente. Im Allgemeinen nennen wir diese Elemente
+$\omega$ (klein Omega). Gibt es mehrere Elemente können wir diese
+willkürlich anhand eines laufenden Index durchnummerieren
+($\omega_1, \omega_2, ...$).
+
+Zweimaliger Münzwurf
+
+-   Wie oben gesehen ist (K, Z) für den zweimaligen Münzwurf ein
+    mögliches Ergebnis. Wir können also schreiben $\omega_1 = (K, Z)$.
+-   Da dies ein Ergebnis unseres Experiments ist, ist es auch in unserem
+    Ergebnisraum $\Omega$ enthalten. Dafür können wir schreiben
+    $\omega_1 \in \Omega$ ($\omega_1$ »ist ein Element von« $\Omega$).
+-   Möchten wir die Menge $\Omega$ ausschreiben, verwenden wir die
+    Mengenklammern $\{\}$. Beim zweimaligen Münzwurf also
+    $\Omega = \{(Z, Z), (Z, K), (K, Z), (K, K)\}$, bzw.
+    $\Omega = \{\omega_1, \omega_2, \omega_3, \omega_4\}$.
+-   Ein Ereignis (nennen wir es $A$) ist nun eine Zusammenfassung
+    verschiedener Ergebnisse $\omega$. Das Ereignis ist also selbst
+    wieder eine Sammlung / Schublade, also auch eine Menge. Sind im
+    Ereignis nur Elemente enthalten, die auch in der Menge $\Omega$
+    enthalten sind, sprechen wir von einer Teilmenge und schreiben
+    $A \subset \Omega$ ($A$ »ist Teilmenge von« $\Omega$).
+    -   *Bemerkung*: Beide Symbole $\in$ und $\subset$ zeigen also eine
+        Zugehörigkeit im Sinne von »enthalten in« an. Es ist aber
+        wichtig, den Unterschied zu verstehen. $\in$ bezieht sich auf
+        einzelne Elemente. $\omega \in \Omega$ bedeutet also, $\omega$
+        ist ein Element von $\Omega$ (also »enthalten in« im Sinne von
+        Elementen). $\subset$ bezieht sich hingegen auf Mengen.
+        $A\subset\Omega$ bedeutet also nicht, dass $A$ als Element in
+        $\Omega$ enthalten ist. Es bedeutet, dass die Menge $A$ eine
+        Teilmenge der Menge $\Omega$ ist. Das heißt, dass alle Elemente
+        in A ($\in A$) auch Elemente in $\Omega$ ($\in\Omega$) sind.
+
+**Ereignisse sind Mengen** Bei der weiteren Behandlung ist diese
+Unterscheidung wichtig. Beim Ausschreiben einer Menge kommt man an der
+Verwendung von Mengenklammern $\{\}$ nicht vorbei. Somit können auch
+Ereignisse nicht ohne die Klammern ausgeschrieben werden. Behalten Sie
+das beim Folgenden in Erinnerung.
+
+------------------------------------------------------------------------
+
+### Einige wichtige Ereignisse
+
+-   **Elementarereignis**: Teilmengen, die nur aus einem einzigen
+    Element/Ergebnis bestehen.
+
+    -   Ist $\omega$ ein Ergebnis, so ist das dazugehörige
+        Elementarereignis sie Menge $\{\omega\}$. Nehmen wir zum
+        Beispiel das Ergebnis $\omega = (K, Z)$. Das Elementarereignis
+        $A$ ist damit die Menge $A = \{(K, Z)\}$ und es gilt
+        $\omega = (K, Z) \in \Omega$ und
+        $A = \{(K, Z)\} \subset \Omega$.
+
+-   **Unmögliches Ereignis**: Da bei einem Zufallsvorgang immer etwas
+    passieren muss, ist es unmöglich kein Ergebnis, bzw. kein Ereignis
+    zu erhalten. Das Ereignis, das »kein Ergebnis« beschreibt, ist daher
+    die Menge, die keine Elemente enthält. In der Mengenschreibweise
+    bezeichnet man das als $\{\}$. Diese »leere Menge« hat auch den
+    eigenen Namen $\emptyset$.
+
+-   **Sicheres Ereignis**: Wir haben schon gesehen, dass immer etwas
+    passieren muss. Alle einzelnen Ergebnisse des Vorgangs haben wir in
+    der Menge $\Omega$ gesammelt. Nach der Definition der Teilmengen
+    gilt auch, dass jede Menge eine Teilmenge von sich selbst ist und
+    damit auch gilt: $\Omega \subset \Omega$. Da die Ergebnismenge
+    $\Omega$ als Ereignis alle Möglichkeiten enthält, bezeichnen wir es
+    als »sicheres Ereignis«, da dieses Ereignis immer eintreten wird.
+
+-   **Mehrere Ereignisse** (Mengenoperationen)
+
+    -   **Vereinigung**: Die Vereinigung $C$ zweier Mengen/Ereignisse
+        $A$ und $B$, ist die Menge, die sowohl die Elemente aus $A$, als
+        auch die Elemente aus $B$ enthält. Wir schreiben $C=A\cup B$.
+        $\omega\in C$ bedeutet demnach $\omega\in A$ **ODER**
+        $\omega\in B$.
+    -   **Schittmenge**: Die Schnittmenge $D$ der Mengen/Ereignisse $A$
+        und $B$ ($D = A\cap B$) bezeichnet hingegen die Menge aller
+        Elemente die in $A$ ($\omega\in A$) **UND** in $B$
+        ($\omega\in B$) enthalten sind.
+    -   **Disjunkte Ereignisse**: Zwei Ereignise, also zwei Mengen $A$
+        und $B$, heißen disjunkt, wenn Sie keine gemeinsamen Elemente
+        enthalten. Dies lässt sich über deren Schnittmenge ausdrücken.
+        Für disjunkte Mengen ist diese Menge leer und wir schreiben
+        $A\cap B = \{\}$, bzw. $A\cap B=\emptyset$.
+
+## *Theorie* - Wahrscheinlichkeit
+
+### Laplace-Wahrscheinlichkeit
+
+Ereignisse kann man dadurch unterscheiden, wie sicher ihr Eintreten
+vorhergesagt werden kann. Das sichere Ereignis $\Omega$ lässt sich
+hierbei perfekt vorhersagen, da es immer eintreten wird. Bei anderen
+Ereignisse kann man sich nicht so sicher sein. Daher versucht man, jedem
+Ereignis so etwas wie einen »Sicherheitswert« zuordnen zu können. Es
+wäre hierbei sinnvoll, wenn der »Sicherheitswert« eine Abstufung
+zwischen *nie* (0) und *immer* (1) angeben könnte.
+
+> Kann man davon ausgehen, dass die Anzahl der möglichen Ergebnisse
+> eines Zufallsvorgangs endlich ist und alle ELementarereignisse
+> gleichberechtig (»gleich wahrscheinlich«) sind (was beim Münzwurf der
+> Fall ist), dann gilt für die Wahrscheinlichkeit $P$ eines Ereignisses
+> $A$:
+> $$P(A) = \frac{\text{Anzahl der für A günstigen Ergebnisse}}{\text{Anzahl aller möglichen Ergebnisse}}$$
+
+Diese Wahrscheinlichkeit kann man durch Auszählen (Kombinatorik)
+berechnen.
+
+Betrachten wir einen mehrmaligen Münzwurf und die Elementarereignisse
+$K$ = »Kopf« und $Z$ = »Zahl«. Bei einer »fairen« Münze wissen wir, dass
+beide Ereignis in ungefähr der Hälfte der Fälle auftritt, sie sind also
+gleichberechtigt. Betrachten wir nun beim zweimaligen Münzwurf das
+Ereignis $A$ = »Der erste Wurf zeigt Kopf«. Die für $A$ günstigen
+Ergebnisse sind also (K, Z) und (K, K). Damit ist die »Anzahl der für
+$A$ günstigen Ergebnisse« zwei. Alle möglichen Ergebnisse sind hierbei
+(K, Z), (K, K), (Z, K) und (Z, Z) und damit ist die »Anzahl aller
+möglichen Ergebnisse« gleich 4. Damit ergibt sich
+$$P(A) = \frac{2}{4}=0.5$$
+
+Bachten Sie aber, dass dies nur für Vorgänge mit gleichberechtigten
+Elementarereignissen gilt (also in unserem Fall eine »faire« Münze, ein
+anderes Beispiel wäre ein »fairer« Würfel mit den Augenzahlen eins bis
+sechs.)
+
+### Definition nach Kolmogorov
+
+Ein allgemeinerer Begriff der Wahrscheinlichkeit wurde von Andrej
+Kolmogorov formuliert. Hierbei benötigt man den Begriff der Potenzmenge
+$\mathcal{P}(\Omega)$ einer Menge $\Omega$.
+
+> Eine **Potenzmenge** $\mathcal{P}(\Omega)$ ist die Menge, die aus
+> allen Teilmengen der Menge $\Omega$ besteht. Hierbei sind die Elemente
+> von $\mathcal{P}(\Omega)$ also selbst Mengen. Die Potenzmenge enthält
+> hierbei immer auch die ganze Menge $\Omega$
+> ($\Omega\in\mathcal{P}(\Omega)$) und die leere Menge
+> ($\emptyset\in\mathcal{P}(\Omega)$).
+
+Die Potenzmenge kann also als Sammlung aller Ereignisse des
+Ergebnisraums $\Omega$ betrachtet werden. In Bezug auf
+Wahrscheinlichkeiten sind hier also alle Elemente (Ereignisse)
+enthalten, denen man einen Wert zuordnen möchte. Dies kann man in Form
+einer Funktion ausdrücken.
+$$P: \mathcal{P}(\Omega) \rightarrow \mathbb{R}$$ Das heißt: Die
+Wahrscheinlichkeit (die Funktion $P$) ordnet jedem Element aus der
+Potemzmenge $\mathcal{P}(\Omega)$ (jedem Ereignis) einen Wert aus
+$\mathbb{R}$ (eine reelle Zahl) zu.
+
+Damit diese Funktion (Zahlenzuordnung) eine Wahrscheinlichkeit ist, muss
+$P$ ein paar Eigenschaften erfüllen, die man auch *Axiome* nennt:
+
+> **Andrej Kologorov - Axiome**
+>
+> -   **Nichtnegativität**: Für jede Teilmenge $A$ von $\Omega$ gilt:
+>     $P(A)\ge 0$ (Die Wahrscheinlichkeit ist nie negativ).
+> -   **Normiertheit**: Es gilt $P(\Omega) = 1$ (Die Wahrscheinlichkeit
+>     eines sicheren Ereignisses ist 1).
+> -   **Additivität**: Für alle Teilmengen $A$ und $B$ von $\Omega$, die
+>     disjunkt sind, gilt: $P(A\cup B) = P(A) + P(B)$.
+
+#### Wahrscheinlichkeiten und relative Häufigkeiten
+
+In dem Fall, dass nicht alle Elementarereignisse gleich wahrscheinlich
+sind, kann man kein so genanntes Laplace-Experiment durchführen und
+damit die Wahrscheinlichkeit über die (oben kennen gelernte)
+Laplace-Wahrscheinlichkeit berechnen. In diesen Fällen (und das ist
+meistens so) ist die Wahrscheinlichkeit eines Elementarereignisses
+häufig unbekannt und kann nicht a priori angegeben werden. Stellen sie
+sich eine »nicht faire« Münze vor, bei der sie nicht wissen mit welcher
+Wahrscheinlichkeit Kopf oder Zahl beim einmaligen Werfen eintreten wird.
+
+In diesem Fall lässt sich die Wahrscheinlichkeit von Ereignissen $P(A)$
+über beobachtete, relative Häufigkeiten $h(A)$ schätzen. Zeigt es sich
+zum Beispiel, dass bei 100 Münzwürfen 40 mal Kopf erscheint, so würde
+die Wahrscheinlichkeit für das Eregnis $A = \{(K)\}$ mit
+$\hat{P}(A) = h(A) = \frac{40}{100} = 0.4$ geschätzt. Hierbei bedeutet
+das Dach auf der Wahrscheinlichkeit, dass es sich um eine Schätzung
+handelt, da uns der wahre Wert nicht bekannt ist. Wir können schließlich
+nicht mit Sicherheit sagen, dass die über die relativen Häufigkeiten von
+100 Würfen geschätzte Wahrscheinlichkeit von $\hat{P}(A) = 0.4$ auch bei
+10000 Würfen Bestand hat. Einen Hinweis allerdings dafür, dass dies
+unter gewissen Annahmen eine gute Schätzung für die Wahrscheinlichkeit
+ergibt, liefert das folgende Theorem:
+
+> **Bernoulli-Theorem** (»schwaches Gesetz der großen Zahlen«) Die
+> relative Häufigkeit $h$ eines Ereignisses $A$ liegt umso näher an der
+> tatsächlichen Wahrscheinlichkeit $P(A)$, je größer die Anzahl der
+> Beobachtungen ($n$) ist, die der Bestimmung der relativen Häufigkeit
+> zugrunde liegt. Geht die Anzahl der Beobachtungen gegen unendlich
+> ($n\rightarrow\infty$), sind die relative Häufigkeit von $A$ und die
+> Wahrscheinlichkeit von $A$ nahezu identisch.
+
+Zur Veranschaulichung können wir hier ein Experiment durchführen. Im
+Folgenden können Sie zwei Einstellungen vornehmen:
+
+-   Sie können die Anzahl der Münzwürfe variieren (also die Zahl der
+    Beobachtungen $n$)
+-   Sie können auch eine Wahrscheinlichkeit dafür vorgeben, dass die
+    Münze auf »Kopf« landet. Bei einer »fairen« Münze wäre dies 0.5.
+
+Schauen Sie sich an, wie sich die Verteilung der Ergebnisse ändert, wenn
+Sie die »tatsächliche« Wahrscheinlichkeit ändern (erster Plot). Zudem
+können Sie das Bernoulli-Theorem beobachten. Achten Sie darauf, was sich
+ändert wenn Sie die Anzahl der Beobachtungen / Münzwurfe ändern (zweiter
+Plot).
+
+```{r echo = FALSE}
+sliderInput(inputId = "n", label = "Anzahl der Würfe / Beobachtungen:",
+            min = 10, max = 1000, value = 10, step = 10)
+sliderInput(inputId = "prob", label = "Wahrscheinlichkeit für Kopf:",
+            min = 0, max = 1, value = 0.5, step = 0.1)
+plotOutput(outputId = "bars")
+plotOutput(outputId = "rel")
+```
+
+```{r, context = "server"}
+output$bars <- renderPlot({
+  flips <- tibble(flips = rbinom(input$n, 1, input$prob)) %>% 
+    mutate(flips = if_else(flips == 1, "Kopf", "Zahl"))  
+  
+  flips %>% 
+    count(flips) %>% 
+    ggplot(aes(flips, n, fill = flips)) +
+    geom_col(width = 0.5) +
+    geom_label(aes(flips, n, label = n), size = 5) +
+    theme(legend.position = "none",
+          axis.text = element_text(size = 15)) +
+    labs(x = "", y = "") +
+    ggtitle(str_c("Ergebnis von ", input$n,
+                  " Würfen mit Kopf Wahrscheinlichkeit ",
+                  sprintf("%.2f", input$prob)))
+  })
+```
+
+```{r, context = "server"}
+output$rel <- renderPlot({
+  flip_ex.temp <- numeric(input$n+1)
+  flip_ex <- numeric(input$n)
+  for (i in 1:input$n){
+    flip_ex.temp[i+1] <-  flip_ex.temp[i] + rbinom(1, 1, input$prob)
+    flip_ex[i] <- flip_ex.temp[i+1] / i 
+  }
+  plot(flip_ex[1:input$n],
+       type = "l",
+       main = "Laplace-Wahrscheinlichkeit",
+       xlab = "Durchgang",
+       ylab = "relative Häufigkeit von Kopf",
+       ylim=c(0, 1))
+  abline(h=input$prob, col = "green")
+  text(x=input$n,y=0.9,str_c("echtes P('Kopf') = ", input$prob), pos = 2, col = "green")
+  })
+```
+
+### Bedingte Wahrscheinlichkeiten
+
+Bedingte Wahrscheinlichkeiten spielen in der Inferenzstatistik eine sehr
+wichtige Rolle. Im Allgemeinen geht es hierbei um die Frage der
+Wahrscheinlichkeit eines Ereignisses $A$ unter der Bedingung, dass ein
+Ereignis $B$ bereits eingetreten ist. Dies schreibt man so: $P(A|B)$
+(Wahrscheinlichkeit von $A$, bedingt / gegeben $B$). Diese
+Wahrscheinlichkeit ist in vielen Fällen eine andere, als die des
+Ereignisses $A$ alleine. Das zeigt folgendes einfache Beispiel. Sei $A$
+das Ereignis, dass eine Person im laufenden Jahr einen Autounfall hat.
+Die Wahrscheinlichkeit hierfür (zum Beispiel in Hinblick auf die gesamte
+deutsche Bevölkerung gesehen) hat den Wert $P(A)$. Die
+Wahrscheinlichkeit, dass ein deutscher Bürger überhaupt einen
+Führerschein besitzt, bzw. überhaupt mit dem Auto unterwegs ist, hat den
+Wert $P(B)$. Es ist nun leicht nachzuvollziehen, dass die
+Wahrscheinlichkeit eines beliebigen Bürgens für einen Autounfall (also
+auch aller Kinder, der Personen die nie ein Auto fahren, ...) wesentlich
+geringer ist, als die bedingte Wahrscheinlichkeit eines »Autounfalls
+unter den Autofahrern«, was der Wahrscheinlichkeit $P(A|B)$ entspricht
+(die Wahrscheinlichkeit, dass eine Person einen Unfall hat, wenn wir
+bereits wissen, dass es sich bei der Person um einen Autofahrer
+handelt).
+
+Formal gesehen ist hierbei die bedingte Wahrscheinlichkeit nichts
+anderes als eine Einschränkung des Ergebnisraumes. Im Allgemeinen gilt:
+
+> **Bedingte Wahrscheinlichkeit**
+>
+> $$P(A|B)=\frac{P(A\cap B)}{P(B)}$$ mit
+>
+> -   $P(A|B)$: Wahrscheinlichkeit von $A$ gegeben $B$
+> -   $P(A\cap B)$: Wahrscheinlichkeit von $A$ UND $B$
+> -   $P(B)$: Wahrscheinlichkeit von $B$ (diese darf jedoch nicht gleich
+>     0 sein: $P(B)>0$)
+
+Um die Formel und das Konzept zu verstehen, muss man sich vor Augen
+führen, was hier genau passiert. Die Wahrscheinlichkeit ($P(A|B)$), die
+wir bestimmen möchten, ist diejenige für das Eintreten von $A$, wenn wir
+wissen, dass $B$ eingetreten ist. Was bedeutet das nun? Zum einen ist
+klar, dass in diesem Fall die Ereignisse $A$ UND $B$ eintreten müssen,
+zunächst einmal ohne dabei auf die Reihenfolge zu achten. Die
+Wahrscheinlichkeit $P(A\text{ UND }B)=P(A\cap B)$ kann aber nicht das
+Ende unserer Überlegungen sein. Stellen Sie sich vor, dass $B$ ein
+Ereignis ist, dass nur sehr selten auftritt. Damit tritt natürlich auch
+$A$ UND $B$ sehr selten auf (weil ja beide Ereignisse eintreten müssen).
+Es interessiert uns aber nicht, wie selten oder häufig $B$ auftritt,
+sondern lediglich wie häufig $A$ geschieht, wenn $B$ bereits eingetreten
+ist (egal, ob das selten oder oft passiert). Wir müssen die Formel also
+anpassen indem wir den Ergebnisraum einschränken. Wir tun also so, als
+bestünde unsere »ganze Welt« (alle deutschen Bürger) nur noch aus dem
+Teil, in dem $B$ bereits aufgetreten ist (in unserem Beispiel sind das
+alle Autofahrer). In dieser eingeschränkten Welt interessiert uns nun
+die Wahrscheinlichkeit des Ereignisses $A$. Das erreichen wir indem wir
+durch die nicht interessante Wahrscheinlichkeit $P(B)$ in der Formel
+teilen.
+
+#### Stochastische Unabhängigkeit
+
+Wie oben beschrieben kann die Wahrscheinlichkeit $P(A|B)$ eine andere
+sein als $P(A)$. Das muss aber nicht der Fall sein. Was wenn in irgend
+einem Sinne die Ereignisse $A$ und $B$ nichts miteinander zu tun haben?
+Würden wir dann erwarten, dass es $A$ interessiert, ob $B$ zuvor
+eingetreten ist? Nein!
+
+> Zwei Ereignisse $A$ und $B$ sind **stochastisch unabhängig**, wenn
+> gilt:
+>
+> -   $P(A|B) = P(A)$
+> -   $P(B|A) = P(B)$
+> -   $P(A\cap B) = P(A)\cdot P(B)$
+
+Die Erklärung liegt in der dritten Formel. In der Formel für die
+bedingte Wahrscheinlichkeit tritt genau dieser wichtige Term
+$P(A\cap B)=P(A\text{ UND }B)$ auch auf, also die Wahrscheinlichkeit für
+das gemeinsame Eintreten von $A$ UND $B$. Haben diese beiden Ereignisse
+aber nichts miteinander zu tun, so berechnet sich diese
+Wahrscheinlichkeit aus den beiden Einzelwahrscheinlichkeiten $P(A)$ und
+$P(B)$ (»unabhängig« voneinander), also $P(A\cap B) = P(A) * P(B)$.
+Damit gilt also
+$P(A|B)=\frac{P(A\cap B)}{P(B)} = \frac{P(A) * P(B)}{P(B)} = P[A]$.
+Damit ist es also für das Eintreten von $A$ uninteressant, was mit $B$
+passiert ist.
+
+### Das Bayes-Theorem
+
+Mit Hilfe des Bayes-Theorems (oder Satz von Bayes) lässt sich die
+bedingte Wahrscheinlichkeit $P(A|B)$ in $P(B|A)$ umrechnen. Dies kann
+sehr wichtig sein in dem Fall, dass $P(A|B)$ bekannt (oder leicht
+empirisch zu ermitteln ist) aber $P(B|A)$ gesucht und bedeutsamer ist.
+
+> **Bayes Theorem**
+>
+> $$P(A|B)=\frac{P(B|A)\cdot P(A)}{P(B|A)\cdot P(A) + P(B|\overline{A})\cdot P(\overline{A})}$$
+> wobei $\overline{A}$ »nicht $A$« bedeutet und damit $P(\overline{A})$
+> die unbedingte Wahrscheinlichkeit für »nicht $A$«.
+
+## Diskrete Zufallsvariablen
+
+Allgemein gesprochen sind Zufallsvariablen Variablen im bekannten Sinne,
+deren »Objekte« die Ergebnisse eines Zufallsexperiments darstellen. Die
+Zufallsvariable ordnet demnach jedem möglichen Ergebnis eine reelle Zahl
+zu (wir beschränken uns hierbei auf den reellen Zahlenraum
+$\mathbb{R}$).
+
+------------------------------------------------------------------------
+
+#### Mathematischer Exkurs (optional)
+
+Eine Zufallsvariable stellt also eine Funktion (Zahlenzuordnung) dar,
+die den Elementen (Ergebnissen) des Ergebnisraumes $\Omega$ Zahlen aus
+einem Zahlenraum $\Omega'$ zuordnet. Wir können hierfür schreiben
+$X:\Omega\rightarrow\Omega'$. Wir beschränken uns hier auf die reellen
+Zahlen, also gilt $\Omega'=\mathbb{R}$. Es muss aber nun nicht gelten,
+dass jede Zahl in $\mathbb{R}$ (also jede reelle Zahl) von $X$
+»getroffen« wird. Also nicht für jede Zahl $r\in\mathbb{R}$ (beliebige
+Zahl $r$ »in« $\mathbb{R}$) gibt es ein Ergebnis $\omega\in\Omega$,
+sodass gilt $X(\omega)=r$. Eine endliche Teilmenge (Schublade mit
+reellen Zahlen) von $\mathbb{R}$ ist eine Ansammlung von reellen Zahlen,
+bei der wir die Anzahl der Elemente bestimmen / zählen können. Eine
+unendlich abzählbare Teilmenge hat diese Eigenschaft nicht (die Anzahl
+der Elemente ist unendlich, was wir nicht als endlich bezeichnen
+würden). Diese Teilmengen haben aber die Eigenschaft, dass sie
+»abzählbar« sind. Das bedeutet nichts weiter, als dass wir die Elemente
+durchnummerieren (also zählen) könnten. Dass wir hierbei nie zu einem
+Ende kömmen würden (da es ja unendlich viele Elemente sind) spielt
+hierbei keine Rolle. Denken Sie an die natürlichen Zahlen. Es gilt
+$\mathbb{N}\subset\mathbb{R}$. Die natürlichen Zahlen sind demnach eine
+Teilmenge der reellen Zahlen, was einfach daran liegt, dass jede
+natürliche Zahl ja auch eine reelle Zahl ist. Im Falle der natürlichen
+Zahlen ist es besonders leicht sich die Abzählbarkeit vorzustellen, da
+sie die Nummerierung direkt mit sich bringen. Was ist dann aber eine
+»überabzählbare« Teilmenge? $\mathbb{R}$ selbst ist überabzählbar, das
+hilft uns mit dem Verständnis aber wenig weiter. Stellen wir uns hierfür
+eine Teilmenge von $\mathbb{R}$, die nur die reellen Zahlen zwischen $0$
+und $1$ enthält (also das Intervall $[0,1]$). Versuchen wir dieses zu
+nummerieren stoßen wir auf Probleme. Zur einfachen Veranschaulichung
+unternehmen wir einen Versuch. Zählen Sie mit:
+$0, 0.1, 0.01, 0.001, 0.0001, 0.00001,...$. Erkennen Sie das Problem?
+Zwischen allen beliebigen Zahlen, die wir uns in dieser Teilmenge
+aussuchen liegen wieder unendlich viele reelle Zahlen (wenn man die Zahl
+der Nachkommastellen erhöht, findet man immer wieder eine Zahl, die
+zwischen zwei Zahlen liegt).
+
+Die Unterscheidung, ob $X$ Zahlen einer endlich bzw. unendlich
+abzählbaren Teilmenge von $\mathbb{R}$ »trifft« oder Zahlen einer
+überabzählbaren Teilmenge, bestimmt den Unterschied zwischen deiner
+diskreten und einer stetigen Zufallsvariablen.
+
+------------------------------------------------------------------------
+
+Handelt es sich bei der Anzahl der möglichen Ergebnisse um eine endliche
+(es gibt nur eine feste Anzahl an möglichen Ergebnissen) oder eine
+abzählbar unendliche (zwar unendlich viele, aber man kann sie
+»abzählen«, denken Sie an die natürlichen Zahlen) Anzahl, so sprechen
+wir von einer diskreten Zufallsvariablen.
+
+Als Beispiel schauen wir uns (z.B.) den fünfmaligen Münzuwurf an. Eine
+(diskrete) Zufallsvariable $X$ könnte hierbei die Anzahl der Würfe mit
+»Kopf« darstellen. Diese ist diskret, da sie nur 6 (also endlich viele)
+»Ausprägungen« hat: 0 mal »Kopf«, 1 mal »Kopf, ..., 5 mal »Kopf«. In
+diesem Sinne würden wir also dem Ergebnis $\omega=(K, K, Z, K, Z)$ die
+Zahl $3$ zuordnen und wir schreiben $X(\omega)=3$. Hierbei sieht man
+schnell, dass sich die 32 möglichen Ergebnisse nicht gleichmäßig auf die
+6 Ausprägungen von $X$ verteilen. Zum Beispiel gibt es nur ein einzelnes
+Ergebnis $\omega=(K, K, K, K, K)$, welches zu $X(\omega)=5$ führt,
+wohingegen es fünf Ergebnisse für $X(\omega)=4$ gibt. Daher scheint
+$X=4$ wahrscheinlicher zu sein, als $X=5$. Diese dazugehörigen
+Auftretenswahrscheinlichkeiten bezeichnen wir mit $P(X=x_i)$. Dies
+beschreibt die Wahrscheinlichkeit, dass die Zufallsvariable $X$ den Wert
+$x_i$ (also z.B. $x_i=5$ für 5 mal Kopf) annimmt.
+
+### Grafische Darstellung diskreter Zufallsvariablen
+
+Bei diskreten Zufallsvariablen können wir die Wahrscheinlichkeiten für
+deren verschiedene Ausprägungen einfach angeben und in einem Diagramm
+die Wahrscheinlichkeitsverteilung veranschaulichen.
+
+Wahrscheinlichkeit der Zufallsvariablen X = »Anzahl Kopf« beim 5-maligen
+Münzwurf:
+
+```{r}
+y <- c(1/32, 5/32, 10/32, 10/32, 5/32, 1/32)
+barplot(y,
+        names.arg = c("0","1","2","3","4","5"),
+        xlab = "x",
+        ylab = "P(X = x)",
+        col = "blue")
+```
+
+Diese Wahrscheinlichkeiten der einzelnen Ereignisse $\{X=x\}$
+entsprechen den relativen Häufigkeiten der Deskriptivstatistik (z.B.
+$P(X=0) = \frac{1}{32}$, da es nur ein Ereignis gibt, dass 0 mal Kopf
+eintritt:$\omega=(Z, Z, Z, Z, Z)$). Analog zu kumulierten (aufaddierten)
+Häufigkeiten können nun auch kumulierte Wahrscheinlichkeiten betrachtet
+werden, deren grafische Darstellung zur Verteilungsfunktion führen. Für
+weitere Informationen dazu verweisen wir auf die Vorlesungsunterlagen
+bzw. die entsprechenden Stellen im Buch.
+
+### Kennwerte der diskreten Wahrscheinlichkeitsverteilung
+
+Eine Wahrscheinlichkeitsverteilung kann, wie jede andere Verteilung
+auch, durch Kennwerte beschrieben werden, die Sie im Rahmen der
+Deskriptivstatistik bereits kennengelernt haben (Maße der zentralen
+Tendenz sowie Streuungsmaße).
+
+#### Erwartungswert
+
+Ähnlich zum arithmetischen Mittel (Mittelwert) kann die zentrale Tendenz
+einer Wahrscheinlichkeitsverteilung mit Hilfe des Erwartungswertes
+ausgedrückt werden. Im Unterschied zum arithmetischen Mittel wird der
+Erwartungswert hierbei nicht über konkrete Werte ("wir wissen ja nicht,
+was passiert") bestimmt, sondern er kennzeichnet die Lage einer
+theoretischen Verteilung, die durch ein Zufallsexperiment zustande kommt
+(ohne dass das Zufallsexperiment durchgeführt wird).
+
+> Der **Erwartungswert** E einer diskreten Zufallsvariablen X mit k
+> Ausprägungen ist wie folgt definiert:
+>
+> $$E(X) = \sum_{i=1}^{k}x_i\cdot P(X = x_i)$$
+
+Beachten Sie, dass die Angabe des Erwartungswertes in der Regel nur bei
+metrischen (numerischen) Variablen Sinn macht (auch hier ist die
+Analogie zum arithmetischen Mittel zu erkennen)
+
+#### Modalwert und Median
+
+Analog zur Deskriptivstatistik können wir auch hier einen Modalwert und
+den Median bestimmen.
+
+> Der **Modalwert** Mo eines diskreten Zufallsvariablen X ist der Wert,
+> für den P(X = x) maximal ist.
+
+> Der **Median** Md einer diskreten Variablen X ist der Wert, für den
+> gilt:
+>
+> $$P(X ≤ MdX) ≥ 0,50\text{ und } P(X ≥ MdX) ≥ 0,50$$
+
+#### Varianz
+
+Die Varianz einer diskreten Zufallsvariable folgt der gleichen
+Interpretation wie der des bereits bekannten Varianzbegriffs.
+
+> Die **Varianz Var einer diskreten Zufallsvariablen** $X$ ist wie folgt
+> definiert:
+>
+> \begin{align}
+> Var(X) &= E[(X-E(X)^2)]\\
+> &= \sum_{i=1}^k (x_i-E(X))^2\cdot P(X=x_i)
+> \end{align}
+
+Beachten Sie hierbei speziell den zweiten Teil der Formel und erinnern
+Sie sich an die Formel für die Varianz.
+$$s^2=\frac{\sum_{i=1}^k (x_i-\bar{x})^2}{n}$$ Hierbei entspricht
+$\frac{\sum_{i=1}^k (...)}{n}$ der Berechnung eines Mittelwertes
+(arithmetisches Mittel), welche wir durch die Berechnung eines
+Erwartungswertes ersetzen (wie oben auch)
+$\sum_{i=1}^{k}...\cdot P(...)$. Ebenso ersetzen wir den Mittelwert
+$\bar{x}$ durch den Erwartungswert $E(X)$ und erhalten die angegebene
+Formel für $Var(X)$.
+
+## Stetige Zufallsvariablen
+
+Bildet eine Zufallsvariable auf eine überabzählbare Teilmenge von
+$\mathbb{R}$ ab, so handelt es sich um eine stetige Zufallsvariable. Wie
+das genau aussieht, werden wir uns an einem Beispiel ansehen. Ein
+Beispiel ist die Körpergröße der Personen. Beschränken wir uns bei der
+Messung nur auf ganze Zentimeter ($179, 180, ...$) wird die
+Zufallsvariable diskret. Dies läge aber nur daran, dass wir nicht in der
+Lage sind, genauer zu messen. Hätten wir ein unendlich genaues Maßband,
+lägen zwischen zwei beliebigen Werten $x_{unten}$ und $x_{oben}$
+überabzählbar unendlich viele weitere mögliche Werte (Körpergrößen). Bei
+jeweils unendlich vielen Zwischenwerten wird die Wahrscheinlichkeit,
+dass die Größe einer gewissen Person in einem bestimmten Intervall liegt
+($x_{unten}\leq X \leq x_{oben}$) immer kleiner, je kleiner das
+Intervall ist. Geht die Länge des Intervalls nun gegen $0$ wird die
+Wahrscheinlichkeit, dass $X$ in diesem Intervall liegt unendlich klein.
+Konsequenterweise bedeutet dies, dass die Wahrscheinlichkeit für einen
+fixen Wert $x$ (z.B. $x=178,8498374\text{cm}$) gleich $0$ ist, also
+$P(X=x)=0$. Daher (und das ist ein zentraler Unterschied zu diskreten
+Zufallsvariablen!) können wir bei stetigen Zufallsvariablen nur
+Wahrscheinlichkeiten für Werteintervalle berechnen (z.B.
+$P(178\leq X \leq 180)$).
+
+### Dichtefunktion
+
+Im Gegensatz zur Wahrscheinlichkeitsverteilung einer diskreten
+Zufallsvariable, können wir also (wie oben beschrieben) die
+Wahrscheinlichkeit eines einzelnen Wertes nicht aus der Verteilung
+ablesen (da diese ja $0$ ist). Die Wahrscheinlichkeit, »dass die
+Zufallsvariable in einem bestimmten Intervall liegt« übersetzt sich als
+Fläche unter der Kurve (d.h. der Verteilung) innerhalb der
+Intervallgrenzen. Über Integrale (siehe auch Vorlesung) können wir diese
+Fläche berechnen und schreiben
+$$P(x_u\leq X \leq x_o)=\int_{x_u}^{x_o}f(x)dx$$ Die Funktion $f(x)$
+bezeichnen wir als Wahrscheinlichkeitsdichtefunktion, oder kurz Dichte.
+Beim bekannteren Begriff der Massendichte ergibt es nun auch keinen Sinn
+nach dem Gewicht eines unendlich kleinen Punktes zu fragen. Über die
+Massendichte kann man durch Integration lediglich das Gewicht eines
+Volumens (3 dimensional) (in unserem Fall eines 2 dimensionalen
+Volumens, also einem Intervall) bestimmen. Für die Interpretation der
+Fläche unter der Kurve als Wahrscheinlichkeit ist es nun noch nötig,
+dass wir keine beliebigen Werte zulassen, sondern uns daran erinnern,
+dass ein sicheres Ereignis die Wahrscheinlichkeit $1$ hat. Übersetzt auf
+die Kurve wäre ein sicheres Ereignis, dass die Zufallsvariable in das
+Intervall des gesamten Wertebereiches fällt (also irgendwo im Bereich
+der Kurve ist). Die Fläche unter der Kurve im gesamten Wertebereich
+(also dem Intervall zwischen Minus und Plus unendlich) entspricht der
+kompletten Fläche unter der Kurve, diese muss also $1$ betragen.
+$$P(-\infty\leq X \leq +\infty)=\int_{-\infty}^{+\infty}f(x)dx=1$$
+
+### Verteilungsfunktion
+
+Analog zu den kumulierten Wahrscheinlichkeiten einer diskreten
+Wahrscheinlichkeitsverteilung kann man bei stetigen Zufallsvariablen
+auch die »aufaddierte« Wahrscheinlichkeit bis zu einem bestimmten Wert
+$x$ berechnen. Dies entspricht dem Flächenanteil der Verteilung der
+zwischen $-\infty$ und $x$ liegt, also $P(-\infty\le X \leq x)$. Diese
+Wahrscheinlichkeit ist der Wert der Verteilungsfunktion $F(x)$
+$$F(x)=P(-\infty\le X \leq x)=P(X\leq x)$$ Bei den Körpergrößen
+entspricht also der Wert $F(180)$ der Wahrscheinlichkeit, dass eine
+Person maximal $180$ cm groß ist.
+
+### Kennwerte einer stetigen Zufallsvariable
+
+Die Formel für Erwartungswert und Varianz entsprechen den oben
+besprochenen, mit dem Unterschied, dass wir bei stetigen Variablen nicht
+auf das Addieren zurückgreifen können, sondern die Operation des
+Integrierens verwenden müssen.
+
+#### Erwartungswert
+
+> Der **Erwartungswert E** einer stetigen Zufallsvariablen X mit der
+> Dichte f(x) ist wie folgt definiert:
+>
+> $$E(X)=\int_{-\infty}^{+\infty}x\cdot f(x)dx$$
+
+#### Varianz
+
+Für die Varianz gilt analog:
+
+> Die **Varianz Var** einer stetigen Zufalssvariablen X ist wie folgt
+> definiert:
+>
+> $$Var(X) = E(X-E(X))^2 = \int_{-\infty}^{+\infty}(x-E(X))^2\cdot f(x)dx$$
+
+### Beispiele
+
+#### Normalverteilung
+
+Die wichtigste Verteilungsfunktion ist die Normalverteilung. Sie wird
+eindeutig durch ihren Mittelwert und die Standardabweichung angegeben.
+Nehmen wir an, in unserem Körpergrößenbeispiel erhalten wir einen
+Mittelwert $\mu = 178$cm und eine Standardabweichung von $sd = 12$cm.
+Die Dichte- und Verteilungsfunktion der Normalverteilung sehen damit wie
+folgt aus:
+
+```{r norm}
+x <- seq(140, 210, 0.1)
+mean <- 178
+sd <- 12
+plot(dnorm(x, mean = mean, sd = sd)~x, type='l',
+main = 'Dichtefunktion der Normalverteilung',
+xlab='x', ylab='')
+abline(v = 0)
+abline(v = mean, col = 'green')
+
+plot(pnorm(x, mean = mean, sd = sd)~x, type='l',
+main = 'Verteilungsfunktion der Normalverteilung',
+xlab='x', ylab='')
+abline(v = 0)
+```
+
+Eine Normalverteilung mit dem Mittelwert $\mu = 0$ und der
+Standardabweichung $sd = 1$ nennen wir die Standardnormalverteilung.
+Manchmal nennt man sie auch die z-Verteilung, da wir
+standard-normalverteilte Werte als z-Werte bezeichnen. Diese Verteilung
+wird noch eine wichtige Rolle spielen, da eine normalverteilte Variable
+(wie oben die Körpergröße) durch die richtige Transformation
+(z-Transformation) immer in die Standardnormalverteilung überführt
+werden kann.
+
+Wie die Normalverteilung von Mittelwert und Standardabweichung abhängt,
+können Sie am folgenden Beispiel selbst herausfinden:
+
+```{r echo = FALSE}
+sliderInput("mean", label = "Mittelwert:",
+              min = -3, max = 3, value = 1, step = 0.5)
+
+sliderInput("sd", label = "Standardabweichung:",
+              min = 0.1, max = 5, value = 1, step = 0.5)
+plotOutput('normalPlot')
+```
+
+```{r, context="server"}
+x <- seq(-10, 10, 0.1)
+output$normalPlot <- renderPlot({
+plot(dnorm(x, mean = as.numeric(input$mean),
+           sd = as.numeric(input$sd))~x, type='l',
+     main = 'Normalverteilung',
+     xlab = 'x',
+     ylab = ' ')
+  abline(v = 0)
+  abline(v = as.numeric(input$mean), col = 'green')
+})
+
+```
+
+#### t-Verteilung
+
+Eine weitere, sehr wichtige Verteilung ist die t-Verteilung (studentsche
+t-Verteilung). Ihre Werte bezeichnen wir als t-Werte. Die t-Verteilung
+ist der Standardnormalverteilung sehr ähnlich. Sie zeigt einen
+Mittelwert bei $\mu = 0$, lediglich die »breite« ist nicht durch einen
+Wert wie $sd = 1$ festgesetzt. Die genaue Form wird betimmt durch die
+gegebenen Freiheitsgrade ($df$). Hierfür können Sie sich die Anzahl (zum
+Beispiel der Teilnehmer) $n$ denken. Die Verwendung von Freiheitsgraden,
+statt eines Streuungsbegriffs, zur Bestimmung der genauen Form wird noch
+eine Rolle spielen (z.B. beim t-Test zur Prüfung von
+Mittelwertsunterschieden). Allgemein gilt: je mehr Freiheitsgrade die
+t-Verteilung hat, desto näher kommt Sie der Standardnormalverteilung.
+Dies können Sie unten am Beispiel selbst nachvollziehen. Hierbei ist die
+Standardnormalverteilung in grün eingezeichnet. Die t-Verteilung (je
+nach Angabe der Freiheitsgrade) ist in schwarz dargestellt.
+
+```{r echo = FALSE}
+sliderInput("df", label = "Freiheitsgrade:",
+              min = 1, max = 40, value = 1, step = 1)
+plotOutput('tPlot')
+```
+
+```{r, context="server"}
+x <- seq(-10, 10, 0.1)
+output$tPlot <- renderPlot({
+plot(dt(x, df = as.numeric(input$df))~x, type='l',
+     main = 't-Verteilung',
+     xlab = 'x',
+     ylab = ' ',
+     ylim = c(0,0.45))
+  abline(v = 0)
+  lines(x,dnorm(x), col='green')
+})
+
+```

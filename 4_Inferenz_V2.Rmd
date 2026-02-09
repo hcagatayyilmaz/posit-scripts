@@ -1,0 +1,1105 @@
+---
+title: "Inferenzstatistik"
+output: 
+  learnr::tutorial:
+    progressive: true
+    df_print: tibble
+runtime: shiny_prerendered
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r, echo = FALSE, warning = FALSE, message = FALSE}
+# dir.create("www")
+# download.file("https://drive.google.com/uc?export=download&id=1DWzq84xLeSemPGTnUr3s9pcGqt8YVbPR", "www/im_head.png", overwrite = T)
+# download.file("https://drive.google.com/uc?export=download&id=1b5X_zIBLkhXwReSBbJYbExfgmJaiAU9h", "www/allbus2018.sav", overwrite = T)
+# download.file("https://drive.google.com/uc?export=download&id=1QMrNIdL_M78MnqiiHPzr-sPwf0VrVj2X", "www/FB_ALLBUS2018.pdf", overwrite = T)
+```
+
+```{r setup, include=FALSE}
+#setwd("/srv/shiny-server/4_Inferenz/")
+library(learnr)
+library(tidyverse)
+library(haven)
+library(kableExtra)
+library(graphics)
+library(ggplot2)
+knitr::opts_chunk$set(echo = FALSE)
+
+factors <- c("sex", "eastwest", "sm03", "pv01", "pv03")
+num <- c("age", "lm14", "ps01")
+
+data_allbus2018 <- read_spss("www/allbus2018.sav")
+
+data_allbus2018 = data_allbus2018%>%
+  mutate_at( vars(factors), as_factor)%>%
+  mutate_at( vars(num), as.numeric)
+
+data <- data_allbus2018[,c("respid", "sex", "age", "eastwest", "lm14", "sm03","pv01", "pv03", "ps01")]
+```
+
+```{r im_head, echo=FALSE, fig.cap = "4. Begleitseminar", out.width = '100%'}
+knitr::include_graphics("www/im_head.png")
+```
+
+## Inhalt des Begleitseminars
+
+In diesem Begleitseminar werden wir verschiedene Inhalte der Vorlesung
+zur Einführung der Inferenzstatsitik nochmals wiederholen und etwas
+genauer auf verschiedene Aspekte eingehen. Insbesondere soll dabei
+nochmals auf den Unterschied zwischen der Deskriptivstatistik und der
+Inferenzstatistik sowie auf wichtige Begrifflichkeiten und
+Charakteristiken der Inferenzstatistik eingegangen werden. Dieses
+Begleitseminar bildet damit die Grundlage für die weiterführenden
+Begleitseminare zu den Hypothesentests.
+
+## Inferenzstatistik
+
+In einem vorhergehenden Begleitseminar haben Sie bereits wichtige
+Begrifflichkeiten und Maße kennengelernt, mit Hilfe derer man Daten
+beschreiben kann. Beispielweise eigneten sich Maße der zentralen Tendenz
+und Streuungsmaße, wie z.B.
+
+Arithmetische Mittel: $\bar{x} = \frac{\sum_{m=1}^n{x_m}}{n}$
+
+Standardabweichung:
+$s_x  = \sqrt{\frac{\sum_{m=1}^n (x_m - \bar{x})^2}{n}}$
+
+zur Beschreibung einer bestimmten Stichprobe. Ein Beispiel einer
+Stichprobe stellt der [ALLBUS2018
+<i class="fas fa-external-link-alt"></i>](https://search.gesis.org/research_data/ZA5270)
+Datensatz dar. Wie schon besprochen beinhaltet diese Stichprobe
+Informationen von $n=3477$ Personen zu 708 Variablen.
+
+Für die Variable `age` konnten wir dabei anhand von arithmetischen
+Mittel das durchschnittliche Alter der Personen sowie die
+Standardabweichung berechnen und damit unsere Stichprobe anhand dieser
+Werte beschreiben.
+
+```{r mean_ex1, echo = TRUE}
+mean(data$age, na.rm = TRUE)
+sd(data$age, na.rm = TRUE)
+```
+
+Dieser Mittelwert und diese Standardabweichung gilt für die 3477
+Personen, die an der Studie teilnahmen (also die Personen in unserer
+Stichprobe). Die Daten dieser Personen liegen vor und wir können die
+Werte berechnen. Bedenken Sie: Bei der Zusammenstellung der Stichprobe
+mag der Zufall eine entscheidende Rolle gespielt haben (welche Personen
+wurden um eine Teilnahme gebeten?). Liegt die Stichprobe allerdings vor,
+spielt der Zufall bei deren Beschreibung keine Rolle mehr!
+
+Zudem bot uns das `Histogramm` eine einfache und gute Möglichkeit, die
+Verteilung der Daten übersichtlich und einfach zu veranschaulichen:
+
+```{r hist_age, echo = FALSE}
+hist(data$age,
+     main = "Histogramm - Alter",
+    xlab = "Alter",
+    ylab = "Haeufigkeit"
+    )
+```
+
+Die **Beschreibung der Stichprobe mittels statistischer Kennwerte und
+Grafiken** sowie die **Verteilung und Zusammenhänge der Variablen in der
+Stichprobe** sind wichtige Charakteristiken der Deskriptivstatistik.
+Allerdings lässt die Deskriptivstatistik keinen **Rückschluss auf die
+Population** zu.
+
+> **Population**: »Grundgesamtheit von Merkmalsträgern der gleichen Art,
+> über die man durch eine statistische Erhebung Aussagen treffen möchte«
+
+Beispiele für eine Population wären z.B. alle Studierenden der
+Erziehungswissenschaft in Deutschland oder alle Wahlberechtigten in
+Deutschland. Das Problem besteht nun darin, dass man eigentlich gerne
+**Aussagen über die Population** treffen möchte. Diese ist aber nicht
+greifbar bzw. so groß, dass es gar nicht möglich ist, alle Personen
+einer Population zu erheben. Z.B. wäre es schon aus ökonomischen Gründen
+nicht möglich, im Vorfeld von Wahlen für die klassische Sonntagsfrage
+(Wahlabsichtsfrage) alle Wahlberechtigten zu befragen, ob sie vorhaben,
+an der kommenden Bundestagswahl teilzunehmen oder nicht. Hier bietet die
+**Inferenzstatistik** einen Ausweg.
+
+> Die **Inferenzstatistik** generiert auf der Basis von
+> Stichprobeninformationen allgemeine Aussagen über die Population.
+
+Durch die Auswahl einer Stichprobe aus der Population wird damit
+versucht, Aussagen für die Population zu verallgemeinern. Z.B. könnte
+man 1000 wahlberechtigte Personen die Wahlabsichtsfrage stellen, um
+damit Rückschlüssen auf die Population der Wahlberechtigten in
+Deutschland zu ziehen.
+
+#### Kurzer Exkurs zur Zeichenverwendung in der Inferenzstatistik
+
+Die Inferenzstatistik möchte Aussagen, die in einer Stichprobe gefunden
+wurden, auf die Population übertragen. Da *Stichprobe* und *Population*
+voneinander abgegrenzt werden sollten, wirkt sich dies auch auf die
+Notationen aus, die für Stichprobe und Populations verwendet werden:
+
+-   Bezieht man sich auf eine Stichprobe, so wird die Fallanzahl mit
+    »*n*« beschrieben, Kennwerte werden »Statistiken« genannt und mit
+    lateinischen Buchstaben beschrieben (z.B. $\bar{x}$ für den
+    Mittelwert und *s* für die Standardabweichung).
+
+-   Bezieht man sich auf die Population, so wird die Fallanzahl mit
+    »*N*« beschrieben, Kennwerte werden »Parameter« genannt und mit
+    griechischen Buchstaben beschrieben (z.B. $\mu$ für den Mittelwert
+    und $\sigma$ für die Standardabweichung).
+
+### Fehlerquellen beim Schließen auf die Population
+
+Die Verallgemeinerung auf die Grundgesamtheit, das sog. **Schließen auf
+die Population** kann allerdings nicht ohne ein gewisses Risko gemacht
+werden. Das Risiko ist dadurch begründet, dass man gezwungen ist nur
+einen kleinen Teil der Grundgesamtheit zu untersuchen (sonst wären es zu
+viele Leute, zu teuer, zu aufwändig, nicht möglich, ...) und damit nicht
+zu 100% sichergestellt ist, dass die Aussagen, die für die Stichprobe
+gelten, auch zwingend so in der Population zutreffen müssen. Daher gibt
+es potentielle Fehlerquellen beim Schließen auf die Population.
+
+**1. Systematische Fehler (sog. nonsampling error bzw. bias)**
+
+Systematische Fehler zeichnen sich dadurch aus, dass ein bestimmtes
+Merkmal in der gezogenen Stichprobe *systematisch* eine andere
+Auftretenswahrscheinlichkeit hat als in der Population. In ähnlicher
+Weise kann es auch sein, dass sich die Zusammensetzung der Stichprobe
+*systematisch* von der Zusammensetzung der Population unterscheidet. Im
+Beispiel der Wahlabsichtsfrage wäre es also auf einen systematischen
+Fehler zurückzuführen, wenn man für den Rückschluss auf alle
+Wahlberechtigten in Deutschland lediglich Frauen befragen würde.
+Natürlich wäre dann die Zusammensetzung der Stichprobe (nur Frauen) eine
+andere als die der Population (Männer und Frauen, etwa gleichverteilt).
+Ein anderes Beispiel wäre die Abschätzung der mittleren
+Mathematikleistung in der Population aller 15-jährigen Schüler/innen
+aufgrund einer Stichprobe von Gymnasiasten. Es wurde also ein
+*systematischer* Fehler begangen, indem man nur Personen befragt hat,
+die grundsätzlich die Population nicht gut repräsentieren.
+
+**2. Stichprobenfehler (sog. sampling error)**
+
+Es kann allerdings auch sein, dass der Fehler beim Schließen auf die
+Population unsystematisch, rein zufällig passiert. Dieser liegt dann
+vor, wenn ein Merkmal in der Stichprobe rein zufällig eine andere
+Auftretenswahrscheinlichkeit als in der Population besitzt oder die
+Zusammensetzung der Stichprobe sich rein zufällig von der
+Zusammensetzung der Population unterscheidet. In unseren Beispielen wäre
+das der Fall, wenn bei der zufälligen Auswahl einer Stichprobe der
+Frauenanteil (erstes Beispiel Wahlabsichtsfrage) bzw. der Anteil an
+Gymnasiasten (zweites Beispiel Abschätzung der Mathematikleistung)
+zufällig anders, d.h. größer oder kleiner, als in der Population wäre.
+Hier wurde kein *systematischer* Fehler begangen. Beim Wahlbeispiel
+könnte man (zufällig) einen höheren Frauenanteil, genauso wie einen
+höheren Männeranteil erhalten.
+
+Dadurch, dass es nicht möglich ist, diese Fehlerquellen vollständig
+"auszuschalten", macht man immer einen gewissen Fehler (zum Beispiel
+beim Mittelwert) beim Rückschluss auf die Population. Diesen muss man
+versuchen zu quantifizieren, um angeben zu können, wie groß der Fehler
+z.B. beim Mittelwert ist, oder sein könnte. Eine Möglichkeit der
+Quantifizierung ist die Berechnung des Stichprobenfehlers, des sog.
+**Standardfehlers**, den Sie im folgenden Kapitel zur
+**Stichprobenkennwertverteilung** kennenlernen werden. Natürlich wird es
+der Wunsch sein, diesen möglichst gering zu halten.
+
+## Stichprobenkennwertverteilung
+
+### Motivation
+
+Betrachten wir erneut den Stichprobenfehler und wo hier der Zufall eine
+Rolle spielt. Wenn wir z.B. das mittlere Alter einer Population (z.B.
+aller Einwohner Deutschlands) bestimmen möchten, wäre die beste Lösung
+einfach alle danach zu fragen und aus diesen Daten den Mittelwert zu
+bestimmen. Dies ist in der Regel aber nicht möglich (z.B. zu viele
+Leute). Daher müssen wir uns damit begnügen, eine Stichprobe zu befragen
+und aus diesen Daten Rückschlüsse zu ziehen. Stellen Sie sich nun den
+Grenzfall vor, bei dem Ihre Stichprobe nur aus einer ($n=1$) Person
+besteht. Sie suchen sich eine beliebige Personen aus, fragen diese nach
+dem Alter (z.B. $x=43$). Der Mittelwert dieser Stichprobe wäre nun
+$\bar{x}_1=43$. Nun schließen Sie daraus, dass das mittlere Alter der
+Deutschen $\mu=43$ Jahre ist. Sie denken sich nun, dass das etwas
+willkürlich wirkt und beschließen das Experiment zu wiederholen. Wieder
+befragen Sie eine ($n=1$) beliebige Person und erhalten die Daten
+$x=23$, $\bar{x}_2=23$ und schließen damit $\mu=23$. Sie haben nun 2
+Experimente durchgeführt und dadurch zwei Mittelwerte erhalten
+($\bar{x}_1=43$ und $\bar{x}_2=23$). In diesem Grenzfall wird sehr
+deutlich, dass der Mittelwert einer Stichprobe stark (zufällig) davon
+abhängt welche Personen sich (zufällig) in der Stichprobe befinden. Zu
+Beginn konnten wir die Verteilung des Alters in einer (!) Stichprobe
+anhand eines Histogramms veranschaulichen. Diese Stichprobe liefert
+einen Mittelwert. Eine weitere Stichprobe (mit ihrer eigenen Verteilung
+des Alters) würde wieder einen Mittelwert liefern. Statt eine Verteilung
+des Alters der einzelnen Personen (innerhalb einer Stichprobe) können
+wir nun auch über eine Verteilung der Stichproben-Mittelwerte der
+einzelnen Stichproben nachdenken. Statt »Alter der Personen« denken wir
+hierbei also an »Mittelwerte der Stichproben«. Im Folgenden werden wir
+das nochmals etwas formaler betrachten und auf die Beschränkung $n=1$
+verzichten.
+
+### Stichprobenkennwertverteilung
+
+Unter **Stichprobenkennwerte** versteht man alle Statistiken/Werte, die
+eine Stichprobe beschreiben. Sehr bekannte Beispiele hierfür sind z.B.
+der Mittelwert, die Varianz oder der Median. Im Folgenden werden wir
+hierbei vor allem den Mittelwert als Statistik verwenden. Zieht man eine
+Stichprobe bzw. führt man eine Erhebung durch, erhält man genau einen
+Mittelwert $\bar{x}$ für diese Stichprobe. Nun stellt sich die Frage
+nach einer Verteilung, wenn es doch nur einen einzelnen Wert gibt. Hier
+kommt der Stichprobenfehler ins Spiel. Stellen Sie sich vor, Sie führen
+mehrere Erhebungen durch. Das heißt, Sie befragen immer wieder (getrennt
+voneinander) eine feste, d.h. gleichbleibende Anzahl an Personen z.B.
+nach deren Alter. Nun haben Sie nicht nur eine Stichprobe und damit auch
+nicht nur einen Mittelwert, Sie erhalten für jede Stichprobe einen
+Mittelwert. Diese Mittelwerte werden sich unterscheiden, da Sie
+womöglich rein zufällig einmal mehr ältere, einmal mehr jüngere Personen
+befragt haben.
+
+Im Folgenden Beispiel sehen Sie erneut die Verteilung der Variablen
+`age` aus unserem Datensatz.
+
+```{r test, echo = FALSE}
+plot(density(data$age, na.rm=T),
+     main = "Verteilungsfunktion - Alter",
+     xlab = "Alter",
+     ylab = "Dichte")
+```
+
+Stellen Sie sich für einen Moment vor, der Datensatz beinhaltet die
+ganze Population und wir möchten aus dieser Population nun Stichproben
+der Größe $n$ ziehen. In der App können Sie die Stichprobengröße wählen
+und wiederholt (`Stichprobe ziehen!`) Stichproben aus dem Datensatz
+ziehen. Die grüne Linie gibt hierbei den Alters-Mittelwert im Datensatz
+(also unserer gedachten Population) wieder. Da es der Mittelwert der
+Population ist, wird er sich nicht ändern. Die blaue Linie gibt den
+Mittelwert der jeweils gezogenen Stichprobe an. Ziehen Sie mehrere
+Stichproben und beobachten Sie die blaue Linie.
+
+```{r echo = FALSE}
+sliderInput("samplesize", label = "n (Stichprobe):",
+              min = 10, max = 30, value = 10, step = 1)
+actionButton("sample", "Stichprobe ziehen!")
+plotOutput('samplePlotaction')
+```
+
+```{r, context="server"}
+output$samplePlotaction <- renderPlot({
+  input$sample
+  x <- sample(data$age, size = input$samplesize)
+hist(x,
+    main = "Histogramm - Alter (Stichprobe)",
+    xlab = "Alter",
+    ylab = "Haeufigkeit",
+    col = "grey",
+    xlim = c(10,80)
+    )
+  abline(v = mean(data$age, na.rm = TRUE), col = "green", lwd = 3)
+  abline(v = mean(x, na.rm=TRUE), col = "blue", lwd = 3)
+})
+
+```
+
+Bei jedem Klick auf `Stichprobe ziehen!` haben Sie nun eine Untersuchung
+durchgeführt und jeweils (blaue Linie) einen Mittelwert der Stichprobe
+erhalten. Führen wir sehr viele derartige Studien durch, können wir an
+eine Zufallsvariable $\bar{X}$ denken, deren Realisierungen jeweils die
+Mittelwerte $\bar{x}$ (oben jeweils angegeben durch die blaue Linie) der
+einzelnen Stichproben sind. Nun haben wir also die Zufallsvariable
+$\bar{X}$, die auch eine Verteilung aufweist (es gibt Häufigkeiten, bzw.
+Wahrscheinlichkeiten für verschiedene Realisierungen $\bar{x}$).
+
+> Die Wahrscheinlichkeitsverteilung von Stichprobenmittelwerten
+> $\bar{x}$ aus Stichproben der Größe n heißt
+> **Stichprobenkennwerteverteilung** von Mittelwerten. Es ist die
+> Verteilung der Zufallsvariablen $\bar{X}$, deren Werte die Mittelwerte
+> zufällig gezogener Stichproben derselben Größe aus derselben
+> Population sind.
+
+Um die Stichprobenkennwertverteilung zu bekommen, könnten wir uns nun
+theoretisch eine Stichprobengröße wählen (z.B. $n=30$) und sehr oft
+Stichproben dieser Größe aus der Population ziehen. Für jede dieser
+Stichproben könnten wir dann den Mittelwert, die Varianz, ... berechnen,
+diese Werte sammeln und uns über Häufigkeiten der Verteilung annähern.
+
+Dieses Vorgehen können Sie sich im Folgenden betrachten. Wir nehmen
+wieder das `Alter` im Datensatz als Population und ziehen beliebig viele
+Stichproben (sie können die Anzahl verändern), jeweils der Größe $n=30$.
+Im Histogramm können Sie sehen wie sich eine Verteilung der Mittelwerte
+ergibt. (Hierbei ist wieder der »wahre« Mittelwert mit grün
+gekennzeichnet, der Mittelwert der erhaltenen Verteilung ist mit blau
+gekennzeichnet).
+
+**Achtung:** Die blaue Linie gibt hierbei den »Mittelwert der einzelnen
+Stichproben-Mittelwerte« an. Erinnern Sie sich: Jede Stichprobe liefert
+einen Mittelwert. Die Verteilung gibt an »wie oft« welche Mittelwerte
+hierbei vorkommen. Der Mittelwert dieser Verteilung ist demnach der
+Mittelwert von Mittelwerten (da unsere Zufallsvariable aus Mittelwerten
+besteht).
+
+```{r echo = FALSE}
+sliderInput("number", label = "Anzahl Stichproben:",
+              min = 1, max = 100, value = 10, step = 5)
+
+plotOutput('mittelwertsverteilung')
+```
+
+```{r, context="server"}
+output$mittelwertsverteilung <- renderPlot({
+  n <- 30
+  means <- numeric(input$number)
+  for (i in 1:input$number){
+    means[i] <- mean(sample(data$age, n), na.rm=TRUE)
+  }
+hist(means,
+     breaks = 40,
+    main = "Mittelwertsverteilung",
+    xlab = "Alter",
+    ylab = "Haeufigkeit",
+    col = "grey",
+    xlim = c(25,80)
+    )
+abline(v = mean(data$age, na.rm=TRUE), col = "green", lwd = 3)
+abline(v = mean(means, na.rm=TRUE), col = "blue", lwd = 3)
+})
+
+```
+
+### Eigenschaften der Stichprobenkennwertverteilung
+
+Da es sich bei der Stichprobenkennwertverteilung um eine
+Wahrscheinlichkeitsverteilung handelt, erhalten wir auch hier die
+typischen, zu deren Beschreibung verwendeten Werte wie den
+Erwartungswert und die Standardabweichung.
+
+#### Erwartungswert
+
+Für den Erwartungswert einer Stichprobenkennwertverteilung gilt:
+
+> -   **Erwartungswert** einer Stichprobenkennwertverteilung von
+>     Stichprobenmittelwerten: $E(\bar{X})=\mu_{\bar{X}}$
+> -   **Erwartungswert** von empirischen Standardabweichungen:
+>     $E(S)=\mu_S$
+
+Oben konnten Sie den »Mittelwert aller Stichprobenmittelwerte«
+($\bar{x}_{\bar{x}}$) in der Grafik betrachten (blaue Linie). Dieser
+ändert sich je nach Anzahl der gezogenen Stichproben. Ein sehr wichtiges
+Resultat ist nun, dass sich dieser Mittelwert ($\bar{x}_{\bar{x}}$) dem
+Erwartungswert der Stichprobenkennwertverteilung $E(\bar{X})$ annähert,
+wenn die Anzahl der gezogenen Stichproben gegen unendlich geht. Dieser
+Erwartungswert ist mit dem Populationsmittelwert identisch
+$E(\bar{X})=\mu$. Diese Eigenschaft nennen wir später
+**Erwartungstreue**. Über $\bar{x}_{\bar{x}}$ können wir uns also dem
+Populationsmittelwert $\mu$ nähern.
+
+#### Standardabweichung und Standardfehler
+
+Für die Stichprobenkennwertverteilung können nun auch Streuungsmaße
+bestimmt werden. Hierbei bezieht sich der bereits erwähnte Begriff des
+*Standardfehlers* auf die Standardabweichung und ist ein sehr wichtiger:
+
+> -   **Standardabweichung** einer Stichprobenkennwertverteilung von
+>     Stichprobenmittelwerten: $\sigma_{\bar{X}}$
+> -   **Standardabweichung** einer Stichprobenkennwertverteilung von
+>     emp. Standardabweichungen: $\sigma_S$
+
+Die Standardabweichungen bekommen hierbei eine besondere Bedeutung
+
+> $\sigma_{\bar{X}}$ und $\sigma_S$ werden als **Standardfehler** von
+> $\bar{X}$ (dem Mittelwert) und $S$ (der Standardabweichung)
+> bezeichnet. Im Prinzip handeslt es sich hierbei also um die bekannte
+> Standardabweichung, allerdings von der Verteilung der
+> Stichprobenkennwerte, nicht der Merkmale. Der **Standardfehler des
+> Mittelwerts** beschreibt damit die Standardabweichung der Verteilung
+> der Stichprobenmittelwerte.
+
+Der Standardfehler als Streuungsmaß der Stichprobenkennwertverteilung
+steht, wenig überraschend, mit der Varianz der Messwerte in einer
+einfachen Beziehung:
+
+> Standardfehler des Mittelwerts:
+> $\sigma_{\bar{X}}=\sqrt{\frac{\sigma_X^2}{n}}=\frac{\sigma_X}{\sqrt{n}}$
+
+Daraus lassen sich einige wichtige Erkenntnisse/Eigenschaften für diesen
+ableiten:
+
+1.) Was denken Sie? Sollte der Standardfehler besser groß oder klein
+sein? Da dieser ein Maß für den Stichprobenfehler ist, ist man wohl eher
+an einem kleinen Standardfehler interessiert. Ein kleiner Standardfehler
+bedeutet, dass die Ergebnisse kaum variieren über Replikationen (d.h.
+beim Ziehen von neuen Stichproben). Es ist also möglich eine
+stabile/genaue Schätzung des Populationsmittelwerts vorzunehmen. Ein
+großer Standardfehler bedeutet hingegen starke Verzerrungen der
+Ergebnisse über Replikationen hinweg sowie eine instabile/ungenaue
+Schätzung des Populationsmittelwerts.
+
+2.) Aus der Formel erkennt man auch, wovon die Größe des Standardfehlers
+abhängt. Einerseits ist er abhängig von der *Größe der Stichprobe*. Da
+die Stichprobengröße $n$ im Nenner steht, wird der Standardfehler umso
+kleiner, je größer $n$ ist. Das macht auch Sinn, denn eine große
+Stichprobe repräsentiert die Population besser. Außerdem ist der
+Standardfehler abhängig von der *Variabilität des Merkmals in der
+Population*. Je kleiner diese, desto kleiner auch der Standardfehler
+($\sigma_X$ steht im Zähler). Auch das ist plausibel: Sind etwa die
+Mitglieder einer Population exakt gleich (z.B. alle mögen Fußball) ist
+der Mittelwert jeder denkbaren Stichprobe gleich. Sind hingegen die
+Mitglieder einer Population sehr unterschiedlich (große Variablilität),
+können große Unterschiede in den Mittelwerten jeder denkbaren Stichprobe
+auftreten.
+
+Der Berechnung des Standardfehlers könnte man sich nähern, indem man das
+Gedankenexperiment der (sehr) vielen gezogenen Stichproben tatsächlich
+durchführt, jeweils den Mittelwert bestimmt, die Verteilung bestimmt und
+dadurch deren Standardabweichung berechnet. Dies wird sehr schnell nicht
+mehr durchführbar. Leider stoßen wir auch bei der obigen Formel auf ein
+Problem. Diese beinhaltet die Standardabweichung des Merkmals $X$ (z.B.
+das Alter) in der Population. Gerade diese Populationsdaten liegen uns
+allerdings nicht vor.
+
+In der Realität ist nur eine Stichprobe vorhanden. Daher muss der
+Standardfehler aufgrund der Stichprobendaten geschätzt werden und ist
+damit wieder nur eine Schätzung.
+
+#### Zentraler Grenzwertsatz
+
+Viele Verfahren setzen voraus, dass die Stichprobenkennwertverteilung
+normalverteilt ist. Beim Mittelwert ist dies erfüllt, wenn die Messwerte
+in der Population normalverteilt sind. Ist dies nicht erfüllt nähert
+sich die Stichprobenkennwertverteilung dennoch mit wachsendem
+Stichprobenumfang $n$ einer Normalverteilung an. Dies besagt der
+folgende Satz:
+
+> Dem **zentralen Grenzwertsatz** zufolge nähert sich die
+> Stichprobenkennwerteverteilung von Stichprobenmittelwerten aus
+> Stichproben der Größe $n$ mit zunehmendem $n$ einer Normalverteilung
+> an – unabhängig davon, wie das Merkmal in der Population verteilt ist.
+> Voraussetzung dabei ist, dass die einzelnen Stichproben unabhängig
+> voneinander gezogen wurden.
+
+Diese Eigenschaft können Sie im Fogenden nachvollziehen. Für die »wahre«
+Verteilung des Merkmals in der Population können Sie zwischen einer
+Gleichverteilung und einer Normalverteilung wählen. Geben Sie nun eine
+Stichprobengröße $n$ an. In der Grafik werden nun $1000$ Stichproben der
+Größe $n$ aus der gegebenen Merkmalsverteilung gezogen. Für jede dieser
+Stichproben wird der Mittelwert berechnet. Die Häufigkeitsverteilung
+dieser verschiedenen Mittelwerte ist im Diagramm dargestellt.
+
+```{r echo = FALSE}
+radioButtons("choice", label = "Grundverteilung:",c("Gleichverteilung", "Normalverteilung"))
+sliderInput("number3", label = "n (je Stichprobe):",
+              min = 1, max = 100, value = 10, step = 10)
+plotOutput('verteilung')
+plotOutput('grenzwertsatz')
+```
+
+```{r, context = "server"}
+output$verteilung <- renderPlot({
+  x <- seq(-5, 5, 0.1)
+  if (input$choice == "Gleichverteilung"){
+    plot(x, dunif(x, min = -10, max = 10), type = "l")
+  } else {
+    plot(x, dnorm(x), type = "l")
+  }
+  })
+output$grenzwertsatz <- renderPlot({
+  x <- seq(-5, 5, 0.1)
+  n_samples <- 1000
+  if (input$choice == "Gleichverteilung"){
+    means <- numeric(n_samples)
+    for (i in 1:n_samples){
+        means[i] <- mean(runif(input$number3, min = -5, max = 5))
+      }
+      hist(means,
+           breaks = 40,
+           col = "blue",
+           xlim = c(-3, 3)
+      )
+      } else {
+      means <- numeric(n_samples)
+    for (i in 1:n_samples){
+        means[i] <- mean(rnorm(input$number3))
+      }
+      hist(means,
+           breaks = 40,
+           col = "blue",
+           xlim = c(-3, 3)
+      )
+  }
+  })
+```
+
+## Parameterschätzung
+
+Wir haben nun gesehen, wie man über das Gedankenexperiment der vielen
+Stichproben zur Stichprobenkennwertverteilung gelangen kann. Aus dieser
+können wichtige Rückschlüsse auf die Population gezogen werden,
+allerdings kann man sie in den meisten Fällen nicht angeben und sie ist
+daher ebenso unbekannt wie die Verteilung des Merkmals in der
+Population. Die Verteilungskennwerte der Population müssen daher aus den
+Verteilungskennwerten der Stichprobe geschätzt werden. Natürlich
+versucht man hierbei eine bestmögliche Schätzung vorzunehmen. Für die
+Eignung von Statistiken (z.B. dem Mittelwert einer Stichprobe) als
+Schätzer für Parameter (z.B. der Mittelwert in der Population) gibt es
+verschiedene Gütekriterien. An dieser Stelle werden wir hierbei nur die
+Erwartungstreue betrachten.
+
+> Eine Statistik (Stichprobenkennwert) schätzt einen Parameter
+> (Populationskennwert) **erwartungstreu**, wenn der Erwartungswert der
+> Stichprobenkennwerteverteilung der Statistik mit dem Parameter
+> identisch ist.
+
+***Notiz:** Im Folgenden wird öfters vom Erwartungswert, Populationswert
+und dem Mittelwert der Stichprobenkennwerte gesprochen. Zieht man sehr
+viele Stichproben, erhält man eine Verteilung aus sehr vielen
+Stichprobenkennwerte. Bei diesen großen Zahlen kann man annehmen, dass
+der Erwartungswert dem Mittelwert der verschiedenen Stichprobenkennwerte
+entspricht, also* $E(X)=\bar{x}$. Möchten wir also den Erwartungswert
+einer Stichprobenkennwertverteilung angeben, bestimmen wir den
+Mittelwert dieser Verteilung (auch wenn der Stichprobenkennwert die
+Varianz ist). Wenn der so bestimmte Erwartungswert dem
+Populationsparameter entspricht sprechen wir von Erwartungstreue
+
+### Stichprobenmittelwert als Schätzer für den Populationsmittelwert
+
+Betrachten wir erneut die Verteilung, die sich für die
+Stichprobenmittelwerte ergibt (abhängig von der Anzahl der gezogenen
+Stichproben). Sie können wieder die Anzahl der Stichproben selbst
+angeben und die grüne Linie stellt wieder unseren Populationsmittelwert
+$\mu$ dar, die blaue Linie den (je nach Anzahl der Stichproben)
+berechneten Mittelwert der Stichprobenmittelwerte $\bar{x}_{\bar{x}}$.
+In der zweiten Grafik sehen sie wie sich dieser Wert dem
+Populationsmittelwert $\mu$ umso mehr annähert, je mehr Stichproben
+gezogen wurden (unabhängig der Stichprobengröße).
+
+```{r echo = FALSE}
+sliderInput("number2", label = "Anzahl Stichproben:",
+              min = 1, max = 100, value = 10, step = 5)
+
+plotOutput('mittelwertsverteilung2')
+plotOutput('mittelwertsverteilung_mean')
+```
+
+```{r, context="server"}
+output$mittelwertsverteilung2 <- renderPlot({
+  n <- 30
+  means <- numeric(input$number2)
+  for (i in 1:input$number2){
+    means[i] <- mean(sample(data$age, n), na.rm=TRUE)
+  }
+hist(means,
+     breaks = 40,
+    main = "Mittelwertsverteilung",
+    xlab = "Alter",
+    ylab = "Haeufigkeit",
+    col = "grey",
+    xlim = c(25,80)
+    )
+abline(v = mean(data$age, na.rm=TRUE), col = "green", lwd = 3)
+abline(v = mean(means, na.rm=TRUE), col = "blue", lwd = 3)
+})
+
+```
+
+```{r, context = "server"}
+output$mittelwertsverteilung_mean <- renderPlot({
+  n <- 4
+  means <- numeric(input$number2)
+  means_mean <- numeric(input$number2)
+  for (i in 1:input$number2){
+    means[i] <- mean(sample(data$age, n), na.rm=TRUE)
+    means_mean[i] <- mean(means[1:i], na.rm=TRUE)
+  }
+  plot(means)
+  lines(means_mean,col="blue")
+  abline(h = mean(data$age, na.rm=TRUE), col = "green")
+  })
+```
+
+Anhand der obigen Grafik können wir erahnen, dass der
+Stichprobenmittelwert ein erwartungstreuer Schätzer ist und damit gilt
+$E(\bar{X})=\mu$. Aufgrund dieser Eigenschaft, können wir den
+Populationsmittelwert $\mu$ über den berechneten Stichprobenmittelwert
+$\bar{x}$ schätzen. Wie gut diese Schätzung ist, hängt davon ab wie sehr
+diese Stichprobenmittelwerte um den »wahren Wert« $\mu$ schwanken. Diese
+Auskunft erhält man über die Streuungsmaße der
+Stichprobenkennwertverteilung (Standardfehler).
+
+### Erwartungstreue der empirischen Varianz
+
+Wir haben schon gesehen, dass wir in der Regel den Standardfehler der
+Stichprobenkennwertverteilung nicht direkt angeben können, da wir
+$\sigma_x$ aus der Population nicht kennen. Wir müssen also die
+Populationsstandardabweichung (bzw. Varianz) schätzen. Können wir
+hierbei auch einfach die Stichprobenvarianz verwenden? Hierzu sollten
+wir überprüfen, ob diese (empirische Varianz genannte) Statistik
+erwartungstreu ist. Wir müssen also folgende Frage beantworten: Wenn wir
+wieder viele Stichproben ziehen, jeweils die Varianz berechnen und aus
+diesen vielen Varianzen den Erwartungswert (Mittelwert), geht dieser
+dann für größer werdende Stichprobenanzahl gegen den »wahren Wert« der
+Populationsvarianz (die uns hier ja bekannt ist, wenn wir unseren
+Datensatz als Population definieren)?
+
+------------------------------------------------------------------------
+
+#### Exkurs: Erwartungstreue der Varianz
+
+Betrachten wir $S^2$ als Zufallsvariable, deren Realisierungen die
+einzelnen Varianzen $s^2$ jeder gezogenen Stichprobe sind. Es gilt für
+den Erwartungswert der Zufallsvariablen $S^2$:
+$$E(S^2)=\sigma_X^2-\sigma_{\bar{X}}^2$$ und mit dem Standardfehler des
+Mittelwerts: $\sigma_{\bar{X}}=\frac{\sigma_X}{\sqrt{n}}$
+$$E(S^2)=\sigma_X^2-\sigma_{\bar{X}}^2=\sigma_X^2-\frac{\sigma_X^2}{n}=\sigma_X^2\cdot(1-\frac{1}{n})=\sigma_X^2\cdot\frac{n-1}{n}$$
+aus der empirischen Varianz $s_X^2$ ergibt sich also ein
+erwartungstreuer Schätzer $\hat{\sigma}_X^2$ für die Populationsvarianz
+$\sigma_X^2$ durch:
+$$\hat{\sigma}^2_X = s^2_X\cdot\frac{n}{n-1} = \frac{\sum_{m=1}^n (x_m-\bar{x})^2}{n}\cdot\frac{n}{n-1}=\frac{\sum_{m=1}^n (x_m-\bar{x})^2}{n-1}$$
+
+------------------------------------------------------------------------
+
+Die (empirische) Varianz stellt also keinen erwartungstreuen Schätzer
+da, denn sonst müsste gelten $E(S^2)=\hat{\sigma}^2$. Man muss die
+Formel hierfür (siehe Exkurs) etwas anpassen um zu folgendem Ergebnis zu
+kommen:
+
+> **Stichprobenvarianz** als erwartungstreuer Schätzer für die
+> Populationsvarianz:
+> $\hat{\sigma}_X^2=\frac{\sum_{m=1}^n(x_m-\bar{x})^2}{n-1}$
+
+Im folgenden Beispiel können Sie (analog zur obigen App zu den
+Stichprobenmittelwerten) aus der Population unseres Datensatzes (wieder
+in Bezug auf das Alter) eine beliebige Anzahl an Stichproben der Größe
+$n=4$ ziehen. In der Grafik sehen Sie die Populationsvarianz (grün),
+welche sich nicht verändert. In blau sehen Sie die Stichprobenvarianz,
+in rot die empirische Varianz. Auf der x-Achse sind hierbei die
+einzelnen gezogenen Stichproben angegeben (erste Stichprobe, zweite
+Stichprobe, ...). Zu jeder dieser Stichproben kann die Stichproben- und
+die empirische Varianz berechnet werden. Auf der y-Achse ist für jede
+dieser Stichproben der Mittelwert dieser und aller davor gezogenen
+Stichproben abgetragen. Wählen Sie zum Beispiel 10 Stichproben, so gibt
+der Punkt auf der blauen Kurve über der 10 den Durchschnitt der
+einzelnen Stichprobenvarianzen der Stichproben 1-10 an, über der 8
+entsprechend den Durchschnitt der Stichproben 1-8.
+
+```{r echo = FALSE}
+sliderInput("number4", label = "Anzahl Stichproben:",
+              min = 1, max = 100, value = 10, step = 1)
+
+plotOutput('varianzverteilung')
+```
+
+```{r, context = "server"}
+output$varianzverteilung <- renderPlot({
+  n <- 4
+  var_mean_emp <- numeric(input$number4)
+  vars_emp <- numeric(input$number4)
+  var_mean <- numeric(input$number4)
+  vars <- numeric(input$number4)
+  for (i in 1:input$number4){
+    vars_emp[i] <- var(sample(data$age, n), na.rm=TRUE)*((n-1)/n)
+    var_mean_emp[i] <- mean(vars_emp[1:i], na.rm=TRUE)
+    vars[i] <- var(sample(data$age, n), na.rm=TRUE)
+    var_mean[i] <- mean(vars[1:i], na.rm=TRUE)
+  }
+  plot(vars_emp,
+       ylim = c(150,500))
+  lines(var_mean_emp,col="red")
+  lines(var_mean,col="blue")
+  abline(h = var(data$age, na.rm=TRUE), col = "green")*((n-1)/n)
+  })
+```
+
+Sie können sehen, dass sich die blaue Kurve (Stichprobenvarianz) mit
+steigender Stichprobenanzahl der grünen Linie nähert, während die rote
+Kurve (empirische Varianz) eher darunter liegt. Wie schon gesehen,
+unterschätzt die empirische Varianz die Populationsvarianz systematisch
+um den Faktor $\frac{n}{n-1}$. Daher verwenden wir die
+Stichprobenvarianz als Schätzung.
+
+Über die Stichprobenvarianz können wir nun auch den Standardfehler
+schätzen, indem wir statt der Populationsstandardabweichung (bzw.
+Varianz) einfach den Schätzwert verwenden:
+
+> Schätzung des Standardfehlers des Mittelwerts:
+> $s_{\bar{x}}=\frac{\hat{\sigma}_X}{\sqrt{n}}$
+
+mit der **Stichprobenstandardabweichung**
+$\hat{\sigma}_X=\sqrt{\hat{\sigma}_X^2}$.
+
+Mit diesen Informationen können wir also für eine beliebige Stichprobe
+den Standardfehler des Mittelwerts schätzen.
+
+Versuchen Sie nun, die folgende Übung zu lösen:
+
+#### Übung 1
+
+```{r inf1, echo = FALSE}
+question("Welche der folgenden Aussagen zum Standardfehler treffen zu?",
+         answer("Der Standardfehler ist eine Standardabweichung.", correct = TRUE),
+         answer("Man kann den Standardfehler nicht aus einer Stichprobe schaetzen."),
+         answer("In groesseren Stichproben ist auch der Standardfehler groesser."),
+         answer("Der Standardfehler ist immer groesser als die Standardabweichung."),
+         answer("Bei konstanter Stichprobengroesse gilt: Je kleiner die Standardabweichung
+eines Merkmals ist, desto kleiner ist der Standardfehler.", correct = TRUE),
+         answer("Der Standardfehler beschreibt die Streuung eines Merkmals in der
+Population und ist daher unabhaengig von der Stichprobengroesse."),
+         allow_retry = TRUE
+         )
+```
+
+## Konfidenzintervalle
+
+### Motivation und Einführung
+
+Möchten wir einen einzelnen Paramter einer (Populations-) Verteilung
+bestimmen, also schätzen, sprechen wir von einer Punktschätzung (das
+Ziel ist nur ein Punkt). Dabei geht es darum, diesen bestmöglich zu
+schätzen. Dabei können wir unterschiedlich präzise Schätzungen erhalten.
+Die Frage ist aber *wie* präzise unsere Schätzung ist. Den
+Standardfehler einer solchen Schätzung haben wir schon kennengelernt. Je
+kleiner der Standardfehler, desto genauer die Schätzung. Um diese
+Ungenauigkeit etwas besser einschätzen zu können, kann man den
+Standardfehler verwenden um einen Wertebereich anzugeben der einen
+Populationsparameter mit einer gewissen Wahrscheinlichkeit überdeckt.
+Auch hier gilt: Je kleiner dieser Wertebereich, desto genauer die
+Schätzung. Einen solchen Wertebereich nennt man **Konfidenzintervall**
+oder **Vertrauensintervall**. Für welche
+*Überdeckungswahrscheinlichkeit* (*Konfidenzkoeffizient*) man den
+Wertebereich angeben möchte kann hierbei frei gewählt werden. Diese
+Wahrscheinlichkeit wird durch $(1-\alpha)$ angegeben, wobei $\alpha$
+zwischen $0$ und $1$ liegt. Für $\alpha=0.05$ (dem häufigsten Fall)
+sprechen wir also wegen $(1-\alpha)=(1-0.05)=0.95$, vom
+$95%$-Konfidenzintervall.
+
+> Das $(1-\alpha)$-**Konfidenzintervall** bezeichnet den Bereich um
+> einen geschätzten Populationsparameter, für den gilt, dass er mit
+> einer Wahrscheinlichkeit von 1 − α den Populationsparameter überdeckt.
+
+***Interpretation der Wahrscheinlichkeit:** Die
+Überdeckungswahrscheinlichkeit, bzw. der Konfidenzkoeffizient (von z.B.
+95%) ist eine Eigenschaft des Schätzverfahrens und hat erstmal nichts
+mit dem Populationsparameter zu tun. Die Lage des Populationsparameters
+liegt in der Population fest, auch wenn wir diese nicht kennen. Die
+Wahrscheinlichkeit betrifft die Güte unserer Schätzung (also unserer
+Untersuchung). Eine 95% Wahrscheinlichkeit bedeutet demnach, dass unser
+Verfahren und unsere Schätzung mit einer 95% Wahrscheinlichkeit zu einem
+Intervall führt, welches den Populationsparameter enthält. Das
+Konfidenzintervall ist hierbei also nicht durch den Populationsparameter
+festgesetzt. Würden wir erneut eine (von der ersten unabhängige)
+Stichprobe ziehen und unsere Berechnungen durchführen, so würden wir für
+diese Schätzung wieder ein Konfidenzintervall erhalten. Dieses wird
+vermutlich etwas von dem ersten abweichen, obwohl sich der
+Populationsparameter natürlich nicht ändert. Das 95% Konfidenzintervall
+bedeutet demnach, dass 95 von 100 derart berechneter Intervalle (stellen
+wir uns vor wir würden 100 unabhängige Stichproben ziehen) den
+Populationsparameter überdecken (enthalten). Anders gesagt: Es ist die
+Wahrscheinlichkeit mit der ein Intervall zu denjenigen gehört, die den
+Populationsparameter enthalten (keine Wahrscheinlichkeit über die Lage
+des Parameters).*
+
+### Wiederholung: Standardnormalverteilung
+
+Wir haben bereits gesehen, dass die Flächen unter
+Wahrscheinlichkeitsverteilungen als Wahrscheinlichkeiten interpretiert
+werden. Um eine bestimmte Fläche unter diesen Kurven anzugeben, ist es
+ausreichend Bereiche auf der x-Achse zu heranzuziehen (Intervalle), über
+denen man die Fläche unter der Kurve betrachten möchte. Da die komplette
+Fläche unter einer derartigen Kurve auf 1 (100%) normiert ist (irgend
+etwas muss passieren), können wir also sagen, dass die
+Wahrscheinlichkeit für das Intervall $[-\infty,+\infty]$ (also von minus
+unendlich bis plus unendlich) gleich 1 oder 100% ist. Erinnern wir uns
+z.B. an Quantile, dann wird schnell klar, dass wir auch unterschiedliche
+Intervalle angeben können, die einer Wahrscheinlichkeit von eben 95%
+entsprechen. Denke Sie hierbei daran, dass die Angabe der
+Wahrscheinlichkeit kein eindeutiges Intervall auf der x-Achse festlegt.
+Für eine 95% Wahrscheinlichkeit könnten Sie z.B. solange kleine
+Intervalle auf der x-Achse »sammeln« bis die Flächen über diesen
+Intervallen zusammenaddiert $0.95$ ergeben. Die zwei bekanntesten
+Beispiele, wie man solche Intervalle (sinnvoll) angibt unterscheidet man
+in »einseitig« und »zweiseitig«, Begriffe die später noch Bedeutung
+bekommen werden. Bei der einseitigen Angabe startet das Intervall immer
+»auf EINER Seite« bei unendlich (hier starten wir von links, also bei
+minus unendlich). Das Intervall geht dann solange nach »rechts« bis die
+darüberliegende Fläche die gewünschte Wahrscheinlichkeit angibt. Bei der
+zweiseitigen Methode startet man in der Mitte und geht symmetrisch (bei
+einer symmetrischen Verteilung) »in beide (ZWEI) Richtungen«. Und zwar
+solange, bis die Fläche wieder erreicht ist. Man kann es sich auch so
+vorstellen, dass man bei der einseitigen Methode die
+Restwahrscheinlichkeit (also 5% bei einer Wahrscheinlichkeit von 95%)
+auf »EINER Seite« abschneidet. Bei der zweiseitigen Methode schneidet
+man in dem Fall auf »ZWEI Seiten«, jeweils die Hälfte der
+Restwahrscheinlichkeit ab (also z.B. »rechts« 2.5% und »links« 2.5%).
+Einfach zu sehen ist dies an der Standardnormalverteilung (die
+Normalverteilung mit Mittelwert $\mu=0$ und Standardabweichung $sd=1$),
+die für im Folgenden auch eine wichtige Rolle spielen wird.
+
+In der Grafik können Sie eine gewünschte Überdeckungswahrscheinlichkeit
+(Konfidenzkoeffizient) angeben und entscheiden, ob Sie die Fläche auf
+die einseitige, oder zweiseitige Art visualisieren möchten.
+
+```{r echo = FALSE}
+radioButtons("choice2", label = "ein/zweiseitig:",c("einseitig", "zweiseitig"))
+sliderInput("wkeit", label = "Konfidenzkoeffizient:",
+              min = 0, max = 1, value = 0.95, step = 0.05)
+plotOutput('verteilungswkeit')
+```
+
+```{r, context = "server"}
+output$verteilungswkeit <- renderPlot({
+  x <- seq(-5, 5, 0.1)
+  mean <- 0
+  sd <- 1
+  y <- dnorm(x, mean = mean, sd = sd)
+  if (input$wkeit == 0){
+    plot(y~x, type='l',
+          main = str_c('Standardnormalverteilung mit ', input$wkeit*100, '% Wahrscheinlichkeitsintervall'),
+          xlab='x', ylab='')
+          abline(v = 0)
+  } else if (input$wkeit == 1) {
+    x_col <- seq(-8,8,0.1)
+    plot(y~x, type='l',
+    main = str_c('Standardnormalverteilung mit ', input$wkeit*100, '% Wahrscheinlichkeitsintervall'),
+    xlab='x', ylab='')
+    abline(v = 0)
+    polygon(c(x_col,rev(x_col)), c(dnorm(x_col), rep(0,length(x_col))), col = "green")
+  } else {
+    if (input$choice2 == "einseitig"){
+      x_col <- seq(-8,qnorm(input$wkeit),0.1)
+      plot(y~x, type='l',
+      main = str_c('Standardnormalverteilung mit ', input$wkeit*100, '% Wahrscheinlichkeitsintervall (', input$choice2, ')'),
+      xlab='x', ylab='')
+      abline(v = 0)
+      polygon(c(x_col,rev(x_col)), c(dnorm(x_col), rep(0,length(x_col))), col = "green")
+      } else {
+          x_col <- seq(-qnorm(1-(1-input$wkeit)/2),qnorm(1-(1-input$wkeit)/2),0.1)
+          plot(y~x, type='l',
+          main = str_c('Standardnormalverteilung mit ', input$wkeit*100, '% Wahrscheinlichkeitsintervall (', input$choice2, ')'),
+          xlab='x', ylab='')
+          abline(v = 0)
+          polygon(c(x_col,rev(x_col)), c(dnorm(x_col), rep(0,length(x_col))), col = "green") 
+        }
+      }
+  })
+```
+
+Die Standardnormalverteilung hat hier zwei entscheidende Vorteile.
+Erstens ändern sich hierbei die Werte nicht, da sie „standardisiert«
+ist. Für jede Wahrscheinlichkeit (für alle Quantile) können Sie z.B. in
+Tabellen nachschlagen, welche Werte auf der x-Achse Sie verwenden
+müssen, um die entsprechenden Intervalle zu bekommen. So gilt zum
+Beispiel:
+
+-   einseitig
+    -   95%: $[-\infty, 1.65]$
+-   zweiseitig
+    -   95%: $[-1.96, 1.96]$
+
+Die Intervallgrenzen in der Standardnormalverteilung heißen die Quantile
+und werden über die $z$-Werte angegeben. Um zu verdeutlichen, um welches
+Quantil es sich handelt, wird dies als Index mit aufgeführt. Hierbei
+geht man immer von der einseitigen Methode aus. Wir können also
+schreiben:
+
+-   einseitig
+    -   95%: $[-\infty, z_{0.95}] = [-\infty, 1.65]$
+-   zweiseitig
+    -   95%: $[z_{0.025}, z_{0.975}] = [-1.96, 1.96]$
+
+Und zweitens kann jede Normalverteilung über die z-Transformation in die
+Standardnormalverteilung überführt werden. Eine Eigenschaft, die wir
+verwenden werden, um auf die standadisierten Quantile zurückgreifen zu
+können (ohne jedesmal Intervalle berechnen zu müssen).
+
+**Im Folgenden betrachten wir nur *zweiseitige* Intervalle**
+
+### Quantile der Normalverteilung
+
+Wie schon erwähnt, lassen sich (allgemeine) Normalverteilungen und die
+Standardnormalverteilung ineinander umrechen. Dies kann man auch auf
+Quantile (also auf die zu Wahrscheinlichkeiten gehörende Intervalle)
+anwenden. Dadurch reicht es aus, die Quantile der
+Standardnormalverteilung zu kennen (oder zu tabellieren). Nehmen wir an,
+wir haben eine Normalverteilung mit Mittelwert $\mu$ und Varianz
+$\sigma^2$. Ist dies keine Standardnormalverteilung ($\mu\neq 0$,
+$sd\neq 1$), so bezeichnen wir die Quantile mit $x_p$ anstatt $z_p$ und
+es gilt $$x_p = \mu + \sigma\cdot z_p$$
+
+### Konfidenzintervall für den Mittelwert
+
+Wegen des zentralen Grenzwertsatzes wissen wir, dass die
+Stichprobenkennwertverteilung ungefähr normalverteilt ist, wenn die
+Stichprobe hinreichend groß ist ($n\geq 30$). Entsprechend der Formel
+zur Umrechnung der Quantile aus der Standardnormalverteilung, können wir
+dies auch für die normalverteilte Stichprobenkennwertverteilung
+durchführen. Es gilt also
+$$\bar{x}_p = \mu_{\bar{X}} + \sigma_{\bar{X}}\cdot z_p$$ Nehmen wir
+eine Überdeckungswahrscheinlichkeit von 95% und betrachten, was hier
+genau passiert. Um eine Wahrscheinlichkeit von 95% zu erhalten,
+»schneiden« wir links 2.5% (das entspricht dem 0.025-Quantil), sowie
+»rechts« 2.5% (das entspricht dem 0.975-Quantil) »ab«. Das uns
+interessierende Intervall liegt also zwischen $x_{0.025}$ und
+$x_{0.975}$. Für die Standardnormalverteilung kennen wir bereits diese
+Werte ($z_0.025=-1.96$ und $z_0.975=+1.96$). Mit der obigen Formel
+ergibt sich nun:
+$$\bar{x}_{0.025} = \mu_{\bar{X}} - \sigma_{\bar{X}}\cdot 1.96$$
+$$\bar{x}_{0.975} = \mu_{\bar{X}} + \sigma_{\bar{X}}\cdot 1.96$$
+
+Dies bedeutet, dass die Wahrscheinlichkeit, dass die Zufallsvariable
+$\bar{X}$ Werte zwischen
+$\bar{x}_{0.025} = \mu_{\bar{X}} - \sigma_{\bar{X}}\cdot 1.96$ und
+$\bar{x}_{0.975} = \mu_{\bar{X}} + \sigma_{\bar{X}}\cdot 1.96$ annimmt,
+95% beträgt:
+$$P(\mu_{\bar{X}} - \sigma_{\bar{X}}\cdot 1.96\leq \bar{X} \leq \mu_{\bar{X}} + \sigma_{\bar{X}}\cdot 1.96)=0.95$$
+Dies lässt sich umstellen zu
+$$P(\bar{X} - \sigma_{\bar{X}}\cdot 1.96\leq \mu_{\bar{X}} \leq \bar{X} + \sigma_{\bar{X}}\cdot 1.96)=0.95$$
+Für einen konkret geschätzten Stichprobenmittelwert $\bar{x}$ ist das
+95%-Konfidenzintervall dann:
+$$\bar{x} - \sigma_{\bar{X}}\cdot 1.96\leq \mu_{\bar{X}} \leq \bar{x} + \sigma_{\bar{X}}\cdot 1.96$$
+und da $\mu_{\bar{X}}=\mu_{X}$ gilt, kann man auch schreiben
+$$\bar{x} - \sigma_{\bar{X}}\cdot 1.96\leq \mu_{X} \leq \bar{x} + \sigma_{\bar{X}}\cdot 1.96$$
+
+### Beispiel
+
+Um uns die Berechnung etwas zu verdeutlichen, widmen wir uns nun wieder
+dem Alter der TeilnehmerInnen in unserem Datensatz. Wieder denken wir
+uns den Datensatz als die Population und ziehen hieraus unsere
+Stichprobe. Im Datensatz galt für den (Populationsmittelwert-)
+Mittelwert $\mu=51.68$
+
+```{r echo=TRUE}
+mean(data$age, na.rm=TRUE)
+```
+
+und für die die (Populations-) Standardabweichung
+$\sigma_X=\sqrt{\sigma_X^2}=17.64$
+
+```{r echo=TRUE}
+sd(data$age, na.rm=TRUE)
+```
+
+Wir ziehen hieraus eine zufällige Stichprobe der Größe $n$ und berechnen
+in der Stichprobe den Mittelwert $\bar{x}$. Wo liegt hierbei nun das
+(zweiseitige) 95%-Konfidenzintervall? Für das folgende Vorgehen ist es
+eine Voraussetzung, dass die Populationsstandardabweichung bekannt ist
+(was hier der Fall ist). Sollte diese nicht bekannt sein, muss man Werte
+der $t$-Verteilung verwenden, worauf wir an dieser Stelle noch nicht
+weiter eingehen werden. Um die untere und obere Grenze des
+Konfidenzintervalls zu berechnen, müssen wir herausfinden welche Werte
+uns noch fehlen. Die Quantile der $z$-Verteilung
+(Standardnormalverteilung) sind uns bereits bekannt: $z_{0.025}=-1.96$
+und $z_{0.975}=+1.96$. Unseren Mittelwert berechnen wir aus der
+gezogenen Stichprobe. Nun fehlt nur noch die Standardabweichung der
+Stichprobenkennwertverteilung $\sigma_{\bar{X}}$, die wir als den
+Standardfehler $\sigma_{\bar{X}}=\frac{\sigma_X}{\sqrt{n}}$ bereits
+kennen (und $\sigma_X$ aus der Population ist in dem Fall bekannt). Als
+Beispiel berechnen wir den Mittelwert einer zufällig gezogenen
+Stichprobe der Größe $n=30$ (in R über
+`mean(sample(data$age, 30), na.rm=TRUE`) und erhalten zum Beispiel
+$\bar{x}=47.9$. Bei einer Stichprobengröße von $n=30$ und der
+Populationsstandardabweichung $\sigma_X=17.64$ ergibt sich für die
+Standardabweichung der Stichprobenkennwertverteilung der Wert
+
+```{r echo=TRUE}
+17.64 / sqrt(30)
+```
+
+$\sigma_{\bar{X}}=3.22$. Da wir den Populationsmittelwert kennen, können
+wir nun folgende Aussage treffen:Die Wahrscheinlichkeit, dass sich bei
+einer beliebigen Stichprobe der Größe $n=30$ ein Mittelwert ergibt der
+zwischen
+$\mu - 1.96\cdot \sigma_{\bar{X}} = 51.68 - 1.96 \cdot 3.22 = 45.37$ und
+$\mu + 1.96\cdot \sigma_{\bar{X}} = 51.68 + 1.96 \cdot 3.22 = 57.99$
+liegt, beträgt 95%. Dieser Bereich ist in der folgenden Abbildung grün
+gefärbt.
+
+```{r echo=FALSE}
+x <- seq(0, 100, 0.1)
+  mean <- 51.68
+  sd <- 17.64
+  y <- dnorm(x, mean = mean, sd = sd)
+x_col <- seq(45.37,57.99,0.1)
+plot(y~x, type='l',
+      main = '95% Konfidenzintervall um den Populationsmittelwert',
+      xlab='x', ylab='')
+      abline(v=51.68)
+      polygon(c(x_col,rev(x_col)), c(dnorm(x_col, mean = mean, sd = sd), rep(0,length(x_col))), col = "green")
+```
+
+Wo liegt nun aber das Konfidenzintervall, das anhand des empirisch
+ermittelten Stichprobenmittelwerts $\bar{x}=47.9$? Laut der Formel
+ergibt sich:
+$$\mu_{unten}=\bar{x} - 1.96 \cdot \sigma_{\bar{X}} = 47.9 - 1.96 \cdot 3.22 = 41.59$$
+$$\mu_{oben}=\bar{x} + 1.96 \cdot \sigma_{\bar{X}} = 47.9 + 1.96 \cdot 3.22 = 54.21$$
+Dieses Konfidenzintervall ist in der folgenden Abbildung blau
+eingezeichnet. In unserem Fall kennen wir den wahren Mittelwert und die
+wahre Standardabweichung, daher können wir das Konfidenzintervall in der
+Stichprobenkennwertverteilung angeben.
+
+```{r echo=FALSE}
+x <- seq(0, 100, 0.1)
+  mean <- 51.68
+  sd <- 17.64
+  y <- dnorm(x, mean = mean, sd = sd)
+x_col <- seq(41.59,54.21,0.1)
+plot(y~x, type='l',
+      main = str_c('95% Konfidenzintervall um den Stichprobenmittelwert'),
+      xlab='x', ylab='')
+      abline(v=47.9)
+      polygon(c(x_col,rev(x_col)), c(dnorm(x_col, mean = mean, sd = sd), rep(0,length(x_col))), col = "blue")
+```
+
+### Veranschaulichung
+
+In der folgenden App können Sie die Stichprobengröße $n$, sowie die
+Überdeckungswahrscheinlichkeit angeben und jeweils das
+Konfidenzintervall für den Mittelwert dieser Stichprobe berechnen und
+anzeigen lassen. Die rote Linie zeigt den Populationsmittelwert an, die
+blaue Linie den Stichproben-Mittelwert der jeweiligen Stichprobe.
+
+```{r echo = FALSE}
+sliderInput("samplesize2", label = "Stichprobengroesse:",
+            min = 1, max = 100, value = 10, step = 1)
+sliderInput("wkeit2", label = "Konfidenzkoeffizient:",
+              min = 0, max = 0.99, value = 0.95, step = 0.01)
+actionButton("draw_sample", "Stichprobe ziehen!")
+plotOutput('conf_int')
+```
+
+```{r, context = "server"}
+output$conf_int <- renderPlot({
+  input$draw_sample
+  mean_x <- mean(sample(data$age, input$samplesize2), na.rm=TRUE)
+  x <- seq(0, 100, 0.1)
+  mean <- 51.68
+  sd <- 17.64
+  y <- dnorm(x, mean = mean, sd = sd)
+  x_low <- mean_x - qnorm(1-(1-input$wkeit2)/2)*17.64 / sqrt(input$samplesize2)
+  x_up <- mean_x + qnorm(1-(1-input$wkeit2)/2)*17.64 / sqrt(input$samplesize2)
+  x_col <- seq(x_low, x_up,0.1)
+          plot(y~x, type='l',
+          main = '95% Konfidenzintervall um den Stichprobenmittelwert',
+          xlab='x', ylab='')
+          abline(v=51.68, col = "red")
+          abline(v=mean_x, col = "blue")
+          mtext(str_c('Stichprobenmittelwert = ', round(mean_x,2)), side = 3)
+          mtext(str_c('untere Grenze = ', round(x_low,2)), adj=0)
+          mtext(str_c('obere Grenze = ', round(x_up,2)), adj=1)
+          mtext('Populationsmittelwert = 51.68', side = 1)
+          polygon(c(x_col,rev(x_col)), c(dnorm(x_col, mean = mean, sd = sd), rep(0,length(x_col))), col = "blue") 
+        })
+```
+
+Ziehen Sie Stichproben verschiedener Größen und ändern Sie auch die
+Überdeckungswahrscheinlichkeit. Beobachten Sie, wie sich die
+Konfidenzintervalle abhängig von diesen Werten verändern. Beantworten
+Sie mit diesem Wissen die folgende Frage.
+
+#### Übung 1
+
+```{r conf, echo = FALSE}
+question("Welche der folgenden Aussagen zu Konfidenzintervallen zu?",
+         answer("Ein breites Konfidenzintervall deutet auf eine bessere Schaetzung."),
+         answer("Mit steigender Stichprobengroesse wird das Konfidenzintervall schmaler.", correct = TRUE),
+         answer("Eine hoehere Ueberdeckungswahrscheinlichkeit ergibt ein breiteres Konfidenzintervall.", correct = TRUE),
+         answer("Je kleiner die Ueberdeckungswahrscheinlichkeit, desto oefter wird der Populationsmittelwert nicht vom Konfidenzintervall ueberdeckt.", correct = TRUE),
+         answer("Beim 50%-Konfidenzintervall wird der Populationsmittelwert nur in etwa der haelfte der Faelle ueberdeckt", correct = TRUE),
+         allow_retry = TRUE
+         )
+```

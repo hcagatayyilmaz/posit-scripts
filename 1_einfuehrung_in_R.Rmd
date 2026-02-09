@@ -1,0 +1,691 @@
+---
+title: "Einführung in das interaktiven Begleitseminar und R"
+output: 
+  learnr::tutorial:
+    progressive: false
+    df_print: tibble
+runtime: shiny_prerendered
+---
+
+```{r setup, include=FALSE}
+library(learnr)
+knitr::opts_chunk$set(echo = FALSE)
+# dir.create("www")
+# download.file("https://drive.google.com/uc?export=download&id=1DWzq84xLeSemPGTnUr3s9pcGqt8YVbPR", "www/im_head.png", overwrite = T)
+```
+
+```{r im_head, echo=FALSE, fig.cap = "1. Begleitseminar", out.width = '100%'}
+knitr::include_graphics("www/im_head.png")
+```
+
+## Die interaktiven Begleitseminare
+
+Willkommen in den interaktiven Begleitseminaren zur Vorlesung »Quantitative Datenanalyse in der Empirischen Bildungs- und Sozialforschung«.
+
+Die Begleitseminare verfolgen hierbei zwei Ziele: Zum einen werden Vorlesungsinhalte weiter gefestigt und durch Beispiele und Visualisierungen begleitet. Zum anderen dienen die Begleitseminare (vor allem zu Beginn der Veranstaltung) als Einführung in die Programmiersprache R, damit Sie später in der Lage sind, eigenständig Datenanalysen durchzuführen.
+
+Sie können die Begleitseminare im eigenen Tempo bearbeiten und auch jederzeit wieder auf vergangene Inhalte zurückgreifen. In der Regel wird hierbei Ihr Fortschritt gespeichert, sodass Sie die Bearbeitung schrittweise und zu verschiedenen Zeiten durchführen können.
+
+Inhaltlich werden wir Sie auf das Abschlussprojekt (eine Gruppenarbeit) vorbereiten, indem wir alle dafür nötigen Schritte über den Verlauf der Veranstaltung behandeln, sodass Sie am Ende in der Lage sind, Ihre eigenen empirischen Analysen in R durchzuführen und zu präsentieren. Eine Installation und Einrichtung von R auf ihrem System ist hierfür nicht nötig. Diese interaktive Plattform bieten Ihnen alle Möglichkeiten zur Durchführung der Analysen innerhalb der Begleitseminare.
+
+### Die Programmiersprache R
+
+R ist eine weit verbreitete und freie Programmiersprache für statistische Berechnungen und Grafiken. Sie ist zwischenzeitlich das am meisten benutzte und flexibelste Programm. Wärend die Qualifikationsziele der Vorlesung sich auf theoretische Grundlagen beziehen, möchte wir Ihnen parallel und unterstützend diese Sprache vorstellen und sie in kleinem Maße zur Unterstützung und Veranschaulichung der theoretischen Inhalte einsetzen. Eine detaillierte Einführung in R würde den Rahmen dieser Veranstaltungen sprengen, dennoch möchten wir Sie mit grundlegenden Konzepten vertraut machen und stellen Ihnen alles an Wissen zur Verfügung, was Sie zur erfolgreichen Teilnahme benötigen.
+
+Sofern Sie an ausführlicheren R-Einführungen interessiert, können Sie sich kostenfrei bei [Rstudio Cloud](https://rstudio.cloud/) anmelden. Links in der Übersicht, unter »Learn« finden Sie die »Primer«. Dies sind interaktive Begleitseminare, die verschiedene Themen der Sprache R behandeln. Zu empfehlen sind hier die Begleitseminare »The Basics - Programming Basics« und »Work with Data«.
+
+Es ist auch empfehlenswert sich weiter über [Rstudio Cloud](https://rstudio.cloud/) zu informieren.
+
+### Syntax, Exekution (Ausführen), Output
+
+Im Rahmen dieser Begleitseminare verwenden wir eine sehr einfache GUI (Grafische Benutzeroberfläche - graphical user interface), die die Eingabe von Syntax (»Grammatik« der Programmiersprache, hier R) in kleinen Textfenstern erlaubt, diese Syntax via Klick auf den »Run Code«-Button an R übergibt und dann Output unterhalb des Fensters darstellt.
+
+<video width="900" height="142" controls="controls" autoplay loop playsinline muted>
+
+<source src="www/learnr_exercise.mp4" type="video/mp4">
+
+</video>
+
+### Hilfe in R
+
+Innerhalb von R kann Hilfe zu verschiedenen Funktionen (die gerade zur Verfügung stehen -- siehe Bibliotheken) in der jeweiligen Dokumentation gefunden werden. Möchten Sie also Informationen zu einer Funktion mit dem Namen `name` erhalten, können Sie entweder über `?name`, oder `help(name)` zur Dokumentation gelangen.
+
+Führen Sie den folgenden Code aus, um die Dokumentation der Funktion `sqrt` einzusehen. Sie können hier auch andere Funktionen eingeben und die Hilfe testen (z.B. `log`). Drücken Sie nach Eingabe von `?sqrt` in das Eingabefeld den »Run Code«-Button. Hinweis: Die Ausgabe brauchen Sie an der Stelle nicht lesen. Sie sollen nur sehen, dass man vor Befehle ein Fragezeichen setzen kann und dann Hilfe erhält.
+
+```{r hilfe, exercise = TRUE, exercise.eval = TRUE}
+?sqrt
+```
+
+## Arithmetische Operationen
+
+### Syntax für arithmetische Operationen
+
+Neben sehr komplexen statistischen Modellierungen kann R natürlich auch einfache arithmetische Operationen ausführen. Sie können R auch als sehr mächtigen Taschenrechner nutzen. :)
+
+-   Addition: `+`
+-   Subtraktion: `-`
+-   Multiplikation: `*`
+-   Division: `/`
+-   Exponentiation: `^`
+-   Quadratwurzel (»square root«): `sqrt()`
+-   ...
+
+Die Konventionen eines üblichen Taschenrechners gelten auch hier (z.B. »Punkt vor Strich«, »Klammer zuerst«), wie man an folgendem In- und Output erkennen kann.
+
+```{r echo = TRUE}
+(2 + 5) * 3
+```
+
+### Übung 1
+
+Addieren Sie 12 und 15.
+
+```{r artih_ex1, exercise = TRUE}
+
+```
+
+### Übung 2
+
+Berechnen Sie die Wurzel aus 25.
+
+```{r artih_ex2, exercise = TRUE}
+
+```
+
+```{r artih_ex2-hint}
+sqrt(...)
+```
+
+### Übung 3
+
+Berechnen Sie den Logarithmus zur Basis 10 von 100.
+
+```{r artih_ex3, exercise = TRUE, exercise.eval = FALSE}
+
+```
+
+::: {#artih_ex3-hint}
+**Hint:** Denken Sie an die Hilfe in R. Hier können Sie sich informieren, was genau die Funktion `log` macht und welche Änderungen Sie eventuell vornehmen müssen.
+:::
+
+## Logische Vergleichsoperatoren
+
+### Syntax für arithmetische Operationen/Funktionen
+
+Für Wahrheitsabfragen hält R einige Vergleichsoperatoren bereit:
+
+-   `<`: *»kleiner als«*
+-   `>`: *»größer als«*
+-   `<=`: *»kleiner als oder gleich wie«*
+-   `>=`: *»größer als oder gleich wie«*
+-   `==`: *»gleich«* (merken Sie sich, dass man in diesem Zusammenhang das Gleichheitszeichen zwei mal verwendet)
+-   `!=`: *»ungleich«*
+-   `%in%`: *»liegt in der Menge«*
+
+Als Ergebnis eines solchen Vergleichs erhält man `TRUE` oder `FALSE`, wie folgende Beispiel zeigen:
+
+```{r echo = TRUE}
+5 + 7 < 10
+```
+
+```{r echo = TRUE}
+8 == 5 + 3
+```
+
+Zusätzlich werden oftmals noch die logischen Operatoren
+
+-   `&`: *»und«*
+-   `|`: *»oder«*
+
+verwendet.
+
+### Übung 1
+
+Prüfen Sie, ob $2^2 + 3^2$ gleich $5^2$ ist.
+
+```{r log_ex1, exercise = TRUE}
+
+```
+
+```{r log_ex1-solution}
+2^2 + 3^2 == 5^2
+```
+
+### Übung 2
+
+```{r log_ex2, echo=FALSE}
+question("Welche der folgenden Statements würden den Output `TRUE` zeigen? Sie müssen alle korrekten Statements wählen, damit `Correct!` angezeigt wird.",
+  answer("`6 < 7 & 7 < 5`"),
+  answer("`4 + 4 = 8`", message = "Denken Sie daran, dass das einzelne Gleicheitszeichen in R vielleicht nicht die gedachte Bedeutung hat"),
+  answer("`2 * 3 == 6`", correct = TRUE),
+  answer("`2 < 1 | 5 > 3`", correct = TRUE),
+  allow_retry = TRUE
+)
+```
+
+## Variablenzuweisung
+
+### Der Zuweisungsoperator `<-`
+
+Ein grundlegendes Konzept der Sprache R stellen sogenannte Objekte dar. Mit deren Hilfe kann man bestimmte Werte (z.B. `32`oder `TRUE`) unter einem beliebigen Namen speichern und diese dann später wiederverwenden. Dazu verwendet man den Zuweisungsoperator `<-`. Damit kann man beispielsweise das Objekt `mein_objekt1` mit dem Wert 32 generieren:
+
+```{r, echo=TRUE}
+mein_objekt1 <- 32
+mein_objekt2 <- 2 > 1
+```
+
+Möchte man das so generierte Objekt wieder ausgeben (»print«), führt man eine Zeile aus, in der nur der Objektname steht.
+
+```{r, echo=TRUE}
+mein_objekt2
+```
+
+Beispiele für die Wiederverwendung der Objekte sind:
+
+```{r, echo = TRUE}
+mein_objekt1 * 2
+```
+
+```{r, echo = TRUE}
+mein_objekt1 > 30
+```
+
+```{r, echo = TRUE}
+mein_objekt2 == TRUE
+```
+
+### Übung 1
+
+Weisen Sie im folgenden Fenster dem Variablennamen `x` den Wert 4 zu und geben Sie diesen Wert gleich wieder aus. Ändern Sie hierzu den vorgegebenen Code.
+
+```{r var_ex1, exercise = TRUE}
+x <- ...
+x
+```
+
+```{r var_ex1-solution}
+x <- 4
+x
+```
+
+### Übung 2
+
+Speichern Sie im folgenden Fenster $\frac{2}{3}$ unter dem Variablennamen `bruch`. Geben Sie dieses Objekt wieder aus und multiplizieren Sie es mit 3. Ersetzen Sie dazu die Leerstellen ... .
+
+```{r var_ex2, exercise = TRUE}
+... <- 2/3
+...
+... * ...
+```
+
+```{r var_ex2-solution}
+bruch <- 2/3
+bruch
+bruch * 3
+```
+
+## Einige Datentypen in R
+
+### Die basalen Datentypen
+
+In R sind diverse Datentypen verfügbar. Einige davon werden in folgendem Erklärvideo vorgestellt. ![](https://youtu.be/CYSG9xh2Isc)
+
+### Datentypen setzen und abfragen
+
+Generiert man ein Objekt mithilfe des `<-` Zuweisungsoperators, weist R diesem Objekt auch einen Datentyp zu. Dabei versucht R aufgrund der »Beschaffenheit« des Objektes einen »naheliegenden« Datentyp zu wählen. Welcher Datentyp von R gewählt wird, kann mit dem Befehl `class()` abgerufen werden, wie folgendes Beispiel zeigt.
+
+```{r, echo = TRUE}
+objekt <- 7
+class(objekt)
+```
+
+Man kann den Datentyp aber auch explizit festlegen, indem man die Befehle
+
+-   `as.numeric()`
+-   `as.integer()`
+-   `as.factor()`
+-   `as.ordered()`
+-   `as.character()`
+-   `as.Date()`
+-   `as.logical`
+
+verwendet. Mit dem Code `objekt <- as.integer(7)` generiert man also ein Objekt mit dem Wert `7` der Klasse `integer`.
+
+```{r, echo = TRUE}
+objekt <- as.integer(7)
+class(objekt)
+```
+
+Auf diese Weise lässt sich auch der Datentyp eines bereits zugewiesenen Objektes ändern, indem man das alte Objekt überschreibt.
+
+```{r, echo = TRUE}
+objekt <- 7
+class(objekt)
+objekt <- as.integer(objekt)
+class(objekt)
+```
+
+Mithilfe des Befehls `is.integer(objekt)` kann zudem geprüft werden, ob das Objekt `objekt` auch tatsächlich die Klasse `integer` besitzt.
+
+```{r, echo = TRUE}
+is.integer(objekt)
+```
+
+In ähnlicher Weise funktioniert der Befehl auch mit anderen Datentypen (z.B. `is.character(objekt)`).
+
+```{r, echo = TRUE}
+is.character(objekt)
+```
+
+### Übung 1
+
+Prüfen Sie im folgenden Fenster welchen Datentyp R einem Objekt `"hund"` zuweist.
+
+```{r data_ex1, exercise = TRUE}
+
+```
+
+```{r data_ex1-solution}
+class("hund")
+```
+
+### Übung 2
+
+Generieren Sie im folgenden Fenster ein Objekt namens `"Datumsobjekt"`, das die Klasse `Date` hat und den Wert `"2020-4-20"`besitzt. Geben Sie dieses Objekt anschließend aus.
+
+```{r data_ex2, exercise = TRUE}
+... <- as.Date(...)
+```
+
+```{r data_ex2-solution}
+Datumsobjekt <- as.Date("2020-4-20")
+Datumsobjekt
+```
+
+### Übung 3
+
+```{r data_ex3, echo = FALSE}
+question("Welche der folgenden Syntaxen werden im Output `TRUE` resultieren?",
+         answer('`is.character("Kaninchen")`', correct = TRUE),
+         answer("`is.integer(23.3)`", message = 'Achtung, in R ist `.` das Dezimaltrennzeichen ("Kommazeichen")'),
+         answer("`is.factor(ordered(5))`"),
+         allow_retry = TRUE
+         )
+```
+
+### Skalenniveaus
+
+Im ersten Begleitseminar haben Sie bereits verschiedene Datentypen in R kennengelernt. Hier möchten wir den Zusammenhang zu den Skalenniveaus nochmals herausstellen und dabei auf die am häufigsten verwendeten Datentypen eingehen. Auf den Datentyp `logical` (mit den Werten `TRUE` und `FALSE`) werden wir in diesem Abschnitt verzichten.
+
+Grundsätzlich unterscheidet R zwischen Zahlen (numerisch) und Zeichenfolgen (den sogenannten Strings). Strings werden von R ohne weitere Bedeutung behandelt, so kann man zum Beispiel mit Strings nicht rechnen.
+
+### Numerische Zahlen
+
+Bei numerischen Daten unterscheidet R zwei Arten. Zum einen die Dezimalzahlen (das eigentliche `numeric`), zum anderen die ganzen Zahlen (`integer`). »Sieht« R eine Zahl, wird sie in der Regel als Dezimalzahl behandelt. Handelt es sich aber nur um ganze Zahlen, kann man den Typ ändern. Schauen Sie sich hierzu die folgenden Beispiele an.
+
+```{r, echo = TRUE}
+Dezimalzahl <- 12.5
+class(Dezimalzahl)
+```
+
+```{r, echo = TRUE}
+ganze_Zahl <- 12
+class(ganze_Zahl)
+```
+
+```{r, echo = TRUE}
+ganze_Zahl <- as.integer(12)
+class(ganze_Zahl)
+```
+
+#### Skalenniveaus
+
+Für folgende, aus der Vorlesung bekannte Skalenniveaus werden in R Zahlen verwendet.
+
+-   **Intervallskalierte Variablen**
+-   **Verhältnisskalierte Variablen**
+-   **Absolutskalierte Variablen**
+
+### Zeichenfolgen - Strings
+
+Strings werden in R durch `"string"` oder `'string'` gekennzeichnet. Was zwischen den Anführungszeichen steht wird von R nicht weiter interpretiert, lediglich die Gleichheit oder Verschiedenheit kann interpretiert werden. Strings werden in R erst einmal dem Datentyp `character` zugeordnet, wie das folgende Beispiel zeigt.
+
+```{r, echo = TRUE}
+Zeichenfolge <- 'Hund'
+class(Zeichenfolge)
+```
+
+Als Zeichenfolge können in R auch Zahlen dienen. Diese verlieren dabei jedoch ihre Bedeutung als Zahl (zum Beispiel was Rechenoperationen angeht) und die Ziffer wird nur als Zeichen in einer Zeichenfolge interpretiert.
+
+```{r, echo = TRUE}
+Zahlzeichen <- '5'
+class(Zahlzeichen)
+```
+
+Oder
+
+```{r, echo = TRUE}
+Zahl <- 5
+class(Zahl)
+```
+
+```{r, echo = TRUE}
+Zahlzeichen <- as.character(5)
+class(Zahlzeichen)
+```
+
+Eine weitere Unterscheidung der Strings kann zudem mittels `factor` und `ordered` getroffen werden.
+
+#### Skalenniveaus
+
+**Nominalskalierte Variablen**
+
+Hier werden die Daten als Strings behandelt, also generell als `character`. Man hat allerdings die Möglichkeit die Daten direkt als `factor` zu bezeichnen (als Spezialfall des `character`). Dieser `factor` hat ein Attribut `levels`, welches alle Ausprägungen der Variable aufzählt.
+
+```{r, echo = TRUE}
+Charakter <- c('Hund', 'Katze', 'Maus')
+class(Charakter)
+levels(Charakter)
+```
+
+Als Faktor:
+
+```{r, echo = TRUE}
+Faktor <- as.factor(c('Hund', 'Katze', 'Maus'))
+class(Faktor)
+levels(Faktor)
+```
+
+Hierbei werden die Ausprägungen des Faktors gleichbedeutend interpretiert. Zum Beispiel bei dem Faktor »Geschlecht« mit den Levels »männlich« und »weiblich«
+
+**Ordinalskalierte Variablen**
+
+Werden die Ausprägungen nicht mehr als gleichbedeutend interpretiert, sondern kann man zusätzlich die Art der Verschiedenheit angeben (Größe, Intensität oder Stärke), so kann man eine Rangordnung vergeben. Ein bekanntes Beispiel hierfür sind die Schulnoten, auch wenn diese oft nicht als ordinalskaliert erkannt werden. Schulnoten bieten natürlich eine Rangfolge (die Note 1 ist besser als die Note 2), allerdings erlauben sie keine Vergleiche der Art »die Note 1 ist doppelt so gut wie die Note 2«, wie es etwa bei einer verhältnisskalierten Variable der Fall wäre.
+
+Richtiger Umgang:
+
+```{r, echo = TRUE}
+Noten <- as.ordered(c('1', '2', '3', '4', '5', '6'))
+class(Noten)
+Noten
+```
+
+Möchte man eine Reihenfolge vorgeben, so kann man auf folgende Art einen geordneten Faktor erstellen
+
+```{r, echo = TRUE}
+Noten <- c(1, 2, 3, 4, 5, 6)
+Noten_or <- factor(Noten, levels = c('6', '5', '4', '3', '2', '1'), ordered = TRUE)
+Noten_or
+```
+
+Am einfachsten lässt sich die Unterscheidung verstehen, wenn man die Noten-Ziffern nicht als Zahlen versteht, sondern ihre sprachliche Bedeutung verwendet.
+
+```{r, echo = TRUE}
+Noten <- factor(c('sehr gut', 'gut', 'befriedigend', 'ausreichend', 'mangelhaft', 'ungenuegend'), 
+                levels = c('sehr gut', 'gut', 'befriedigend', 'ausreichend', 'mangelhaft', 'ungenuegend'), 
+                ordered = TRUE)
+class(Noten)
+Noten
+```
+
+## Polymorphie in R
+
+### Polymorphie
+
+Die verschiedenen Datentypen sind für die Arbeit mit R essentiell, da sie erlauben ein und denselben Operator sowie ein und dieselbe Funktion (z.B. das `+`) auf verschiedene Art und Weise sinnvoll auszuführen: So resultiert etwa `2 + 2` in `4`, aber `as.Date("2020-4-20") + 2` in `"2020-4-22"`. Diese Polymorphie (»Vielgestaltigkeit«) des `+` Operators erleichtert die Arbeit mit Daten, da so nicht für jeden Datentyp ein anderer Operator für die jeweilige »Addition« verwendet werden muss. Allerdings sind dabei einige Operatoren für manche Datentypen nicht sinnvoll und daher nicht in R hinterlegt.
+
+### Weitere Beispiele für die Polymorphie in R
+
+Polymorphie des `<` Operators
+
+```{r, echo = TRUE}
+5 > 3
+```
+
+```{r, echo = TRUE}
+as.Date("2020-4-20") > as.Date("2020-4-20")
+```
+
+```{r, echo = TRUE}
+as.character("Hund") > as.character("Katze")
+```
+
+```{r, echo = TRUE}
+as.character("groß") > as.character("klein")
+```
+
+### Übung 1
+
+```{r poly_ex1, echo = FALSE}
+question("Auch der `==` Operator is polymorph. Welche der folgenden Syntaxen wird im Output `TRUE` resultieren?",
+         answer("`5 == 3`"),
+         answer("`2 + 4 == 6`", correct = TRUE),
+         answer('`"hund" == "Hund"`'),
+         answer('`as.Date("2020-4-20") == as.Date("2020-5-20")`'),
+         allow_retry = TRUE
+)
+```
+
+## Vektoren
+
+Vektoren sind in R als *»eindimensionaler homogener Datentyp der Länge ≥ 1«* definiert [@matloff2011]. Das bedeutet, dass es sich um eine **Reihe** von Datenpunkten **des gleichen Datentyps** handelt.
+
+### Vektoren mit der Combinefunktion `c()` erstellen
+
+Solche Vektoren werden in R mit dem Combineoperator `c()` erstellt. Die Syntax `vektor1 <- c(3, 4, 5)` generiert also das Vektor-Objekt names `vektor1`.
+
+### Vektoren selektieren
+
+Um einzelne Datenpunkte aus einem Vektor zu extrahieren, hängt man an das Objekt die Syntax `[...]` an, wobei die Punkte ... die Stelle des zu extrahierenden Datenpunktes bezeichnet. Die Syntax `c("Hund", "Katze", "Maus")[2]` resultiert also in `"Katze"`.
+
+### Übung 1
+
+Generieren Sie im folgenden Fenster einen Vektor mit den Datenpunkten `1,2,3,5,8,13` und geben Sie diesem Objekt den Namen `Fibonacci`. Selektieren Sie dann das vierte Element dieses Objektes.
+
+```{r vect_ex1, exercise=TRUE, exercise.eval=FALSE}
+... <- c(..., ..., ...)
+
+...[...]
+
+```
+
+```{r vect_ex1-solution}
+Fibonacci <- c(1,2,3,5,8,13)
+
+Fibonacci[4]
+```
+
+### Vektorisierte Operationen
+
+Einige Operatoren in R sind nicht nur polymorph, sondern auch »vektorisiert«. Das bedeutet, dass deren Funktion elementweise ausgeführt wird. Die folgenden Beispiele zeigen, dass die Operatoren `==` und `-` vektorisiert sind:
+
+```{r, echo = TRUE}
+c("Bäcker","Lehrerin","Angestellte") == c("Bäcker","Richterin","Angestellte")
+
+c(1, 2, 5, 8) - c(2, 4, 1, 13)
+```
+
+## Modularität mittels Bibliotheken {#Modularitaet-mittels-Bibliotheken}
+
+<p>R gilt als eine der »schnellsten« Statistiksoftwares - und zwar im Doppelten Sinne: Zum einen dauern auch komplexe Modellierungen nur kurze Zeit, zum anderen werden neu entwickelte statistische Verfahren sehr schnell implementiert. Dies geschieht (wie oftmals bei Community basierter Open Source Software) anhand von »Softwareteilstücken« den sogenannten Bibliotheken (»packages«). Entwickelt eine ForscherIn also ein neues statistisches Verfahren oder programmiert eine fortgeschrittene UserIn benutzerfreundlichere Operatoren/Funktionen, können diese anhand der Bibliotheken bereitgestellt werden.</p>
+
+### Bibliotheken installieren
+
+Zentrale Repositorien halten derzeit über 15.000 Bibliotheken bereit, weshalb es nicht empfehlenwert ist, alle zu installieren. Einzelne Bibliotheken installiert man mit der Syntax `install.packages("Packagename")`. Dieser Befehl sorgt dafür, dass die Biliothek von einem Repositorium via Internet auf den Rechner geladen wird.
+
+### Bibliotheken laden
+
+Die Operatoren/Funktionen der Bibliothek stehen allerdings erst zur Verfügung, wenn eine Bibliothek »geladen« wird. Dies erfolgt mithilfe der Syntax `library(Packagename)`.
+
+### Funktionen aus ungeladenen Bibliotheken nutzen
+
+Möchte man nur eine bestimmte Funktion aus einem bestimmten Paket nutzen, verwendet man die Syntax `paketname::funktionsname()`.
+
+## Dataframes
+
+Dataframes sind für Sozialwissenschaftlerinnen und Sozialwissenschaftler sehr wichtige Objekte in R. Sie sind zweidimensional (Spalten und Zeilen) und heterogen (Spalten können Vektoren verschiedenen Datentyps sein, siehe folgendes Beispiel).
+
+```{r, message=FALSE}
+library(kableExtra)
+library(tidyverse)
+tibble(Befragte = c("lsdfj", "sjvhw", "shdge", "kfuqh"),
+       Beruf = c("Lehrerin", "Angestellte", "Baecker", "Richterin"),
+       Alter = c(35, 24, 17, 63),
+       HoechstAbschluss = c("Hochschule", "mittlerer", "Hochschulreife", "Promotion"))%>%
+  kable()%>%
+  kable_styling(full_width = F)
+```
+
+### Dataframes erstellen via `tidyverse::tibble()`
+
+Das Paket `tidyverse` stellt eine sehr praktische Unterform von Dataframes zur Verfügung, die sogenannten `tibbles`. Diese werden nach Laden der Biliothek `tidyverse` mit der Funktion `tibble()` generiert, wobei die Syntax folgende Logik aufweist:
+
+```{r, echo = T, eval = F, message=FALSE}
+meintibble <- tibble(Namedererstenvariable = c(datenpunkt1, datenpunkt2),
+                     Namederzweitenvariable = c(datenpunkt3, datenpunkt4))
+```
+
+### Übung 1
+
+Erstellen Sie im folgenden Fenster einen Datensatz entsprechend der folgenden Tabelle als Objekt namens data1:
+
+```{r}
+tibble(SchuelerIn = c("Hannah", "Mohammed", "Richard"),
+       Note = c(2, 1, 4))%>%
+  kable()%>%
+  kable_styling(full_width = F)
+```
+
+```{r dfs_ex1, exercise=TRUE, exercise.eval=FALSE}
+library(...)
+
+data1 <- ...(SchuelerIn = c("...", "...", "..."),
+             Note = ...)
+
+data1
+```
+
+```{r dfs_ex1-solution}
+library(tidyverse)
+data1 <- tibble(SchuelerIn = c("Hannah", "Mohammed", "Richard"),
+             Note = c(2, 1, 4))
+data1
+```
+
+### Dataframes selektieren mit`[,]`
+
+Auch für das Selektieren von `dataframes` kann die Syntax `dataframeobjekt[]` verwendet werden. Da Dataframes aber zweidimensional sind, werden auch zwei Selektionsindices (durch Komma getrennt) vergeben: `data1[2,3]` gibt beispielsweise den Datenpunkt wieder, der sich in der zweiten Zeile und der dritten Spalte befindet. `data1[2,]` selektiert die gesamte zweite Zeile, `data1[,3]` die gesamte dritte Spalte, `data1[,c(1,3)]` die gesamte erste und dritte Spalte, etc.
+
+### Übung 2
+
+Die folgende Tabelle ist im folgenden Codefenster als Objekt `data_swim` hinterlegt. Geben Sie dieses Objekt zunächst aus und selektieren Sie dann die zweite Spalte.
+
+```{r}
+tibble(SchuelerIn = c("Hannah", "Mohammed", "Richard"),
+       Kraul100m = c(121, 143, 111),
+       Ruecken100m = c(134, 160, 150))%>%
+  kable()%>%
+  kable_styling(full_width = F)
+```
+
+```{r prepare-dataswim, message = F}
+library(tidyverse)
+data_swim <- tibble(SchuelerIn = c("Hannah", "Mohammed", "Richard"),
+       Kraul100m = c(121, 143, 111),
+       Ruecken100m = c(134, 160, 150))
+```
+
+```{r dfs_ex2, exercise=TRUE, exercise.eval=FALSE, exercise.setup = "prepare-dataswim", results="asis", message = F}
+data_swim[...,...]
+```
+
+```{r dfs_ex2-solution}
+data_swim
+data_swim[,2]
+```
+
+### Übung 3
+
+Selektieren Sie aus dem Datensatz `data_swim` den Datenpunkt `143`.
+
+```{r dfs_ex3, exercise=TRUE, exercise.eval=FALSE, exercise.setup = "prepare-dataswim"}
+
+```
+
+```{r dfs_ex3-solution}
+data_swim[2,2]
+```
+
+### Dataframe-Variablen selektieren mit `$`
+
+Der `$`-Operator dient in R ganz allgemein dazu, »benannte Subobjekte« zu selektieren. In einem Dataframe sind die Spalten benannte Subobjekte. So kann beispielsweise mit `data5$Var` die Variable `Var`des Datensatzes `data5` selektiert werden.
+
+### Übung 4
+
+Selektieren Sie im folgenden Fenster die Spalte `Ruecken100m` des Datensatzes `data_swim` mithilfe des `$`-Operators.
+
+```{r dfs_ex5, exercise=TRUE, exercise.eval=FALSE, exercise.setup = "prepare-dataswim"}
+...$...
+```
+
+```{r dfs_ex5-solution}
+data_swim$Ruecken100m
+```
+
+### Datentypen in einem Dataframe
+
+In der Regel arbeitet man in R nicht mit alleinstehenden Variablen, sonder mit Dataframes (Tabellen), in denen die Variablen (wie oben) als Spalten aufgeführt sind. Wählt man Variablen über `[,]` oder `$` aus, können diese analog zu alleinstehenden Variablen bearbeitet werden. Ein oft vorkommendes Beispiel hierbei ist die Anpassung des Datentypes. Die Funktion `class()` zur Abfrage des Datentyps einer Variable haben Sie bereits kennengelernt. Anstatt nun den Datentyp für jede Variable abzufragen, können Sie dies auch mit der Funktion `str(Datensatz)` (Struktur / structure) für alle Variablen des Dataframes `Datensatz` gleichzeitig erreichen.
+
+### Übung 5
+
+```{r prepare-dataswim-2, message = F}
+library(tidyverse)
+data_swim <- tibble(SchuelerIn = c("Hannah", "Mohammed", "Richard"),
+       Kraul100m = c(121, 143, 111),
+       Ruecken100m = c(134, 160, 150))
+data_swim$Ruecken100m <- as.character(data_swim$Ruecken100m) 
+```
+
+Lassen Sie sich für den hinterlegten Datensatz `data_swim` den Datentyp jeder Variable ausgeben.
+
+```{r str_ex1, exercise = TRUE, exercise.setup = "prepare-dataswim-2"}
+
+```
+
+```{r str_ex1-solution}
+str(data_swim)
+```
+
+Hier hat sich nun etwas verändert.
+
+```{r str_ex12, echo = FALSE}
+question("Welche der folgenden Aussagen trifft zu?",
+        answer("Die Namen der SchuelerInnen sind richtigerweise als String - Character kodiert.", correct = TRUE),
+        answer("»Kraul100m« und »Ruecken100m« sind als numerische Variablen kodiert."),
+        answer("»Ruecken100m« gibt Zeiten an und sollte deshalb als numerischer Datentyp kodiert sein.", correct = TRUE),
+        answer("Hier ist »Ruecken100m« als `character` kodiert.", correct = TRUE),
+        allow_retry = TRUE)
+```
+
+### Übung 6
+
+Ändern Sie im Folgenden Fenster den Datentyp der Variable »Ruecken100m« zu `numeric` und geben Sie anschließend erneut die Übersicht der Datentypen aus. Zur Variablenauswahl können Sie sowohl `[,]`, als auch `$` verwenden.
+
+```{r str_ex2, exercise = TRUE, exercise.setup = "prepare-dataswim-2"}
+... <- ...
+str(...)
+```
+
+```{r str_ex2-hint-1}
+data_swim$Ruecken100m
+data_swim[,3]
+```
+
+```{r str_ex2-hint-2}
+VariablenName <- as.»Datentyp«(VariablenName)
+```
+
+```{r str_ex2-hint-3}
+data_swim$Ruecken100m <- as.numeric(data_swim$Ruecken100m)
+data_swim[,3] <- as.numeric(data_swim[,3])
+```

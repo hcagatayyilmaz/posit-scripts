@@ -1,0 +1,587 @@
+---
+title: "Univariate Deskriptivstatistik"
+output: 
+  learnr::tutorial:
+    progressive: false
+    df_print: tibble
+runtime: shiny_prerendered
+---
+````{r, echo = FALSE, warning = FALSE, message = FALSE}
+# dir.create("www")
+# download.file("https://drive.google.com/uc?export=download&id=1DWzq84xLeSemPGTnUr3s9pcGqt8YVbPR", "www/im_head.png", overwrite = T)
+````
+
+```{r setup, include=FALSE}
+setwd("/srv/shiny-server/2_Deskriptivstatistik/")
+library(learnr)
+library(tidyverse)
+library(haven)
+library(kableExtra)
+library(graphics)
+library(ggplot2)
+knitr::opts_chunk$set(echo = FALSE)
+
+factors <- c("sex", "eastwest", "sm03", "pv01", "pv03")
+num <- c("age", "lm14", "ps01")
+
+data_allbus2018 <- read_spss("www/allbus2018.sav")
+
+data_allbus2018 = data_allbus2018%>%
+  mutate_at( vars(factors), as_factor)%>%
+  mutate_at( vars(num), as.numeric)
+
+data <- data_allbus2018[,c("respid", "sex", "age", "eastwest", "lm14", "sm03","pv01", "pv03", "ps01")]
+```
+
+```{r im_head, echo=FALSE, fig.cap = "2. Tutorium", out.width = '100%'}
+knitr::include_graphics("www/im_head.png")
+```
+
+## Deskriptivstatistik und Lernziele
+In diesem Tutorium greifen wir grundlegende Begriffe und Techniken aus dem Bereich der univariaten (jeweils eine Variable betreffenden) Deskriptivstatistik auf. Zu Beginn stellen wir Ihnen den Datensatz vor, den wir für dieses Seminar verwenden werden. In der Regel enthält ein solcher Datensatz verschiedene Arten von Variablen (die Sie in der Vorlesung bereits kennengelernt haben). Jede dieser Art weist verschiedene Methoden für deren Beschreibung auf, die wir Ihnen hier vorstellen werden. Sie werden sehen, wie Sie einfache Visualisierungen für Daten (in R) vornehmen können, was eine sehr große Hilfe bei deren Beschreibung darstellen kann. Weiterhin gehen wir auf verschiedene Maße der zentralen Tendenz und der Streuung ein.
+
+Wie der Name schon sagt wird die Deskriptivstatistik, also die beschreibende Statistik vor allem zur Beschreibung von Daten verwendet. Möchten Sie eine Forschungsfrage statistisch beantworten, werden Sie in den meisten Fällen damit beginnen die Ihnen vorliegenden Daten, den Datensatz sowie die Stichprobe etc. zu beschreiben.
+
+
+## Einführung des Datensatzes
+In diesem Tutorium und auch im Verlauf des Seminars werden wir mit dem [ALLBUS2018 <i class="fas fa-external-link-alt"></i>](https://search.gesis.org/research_data/ZA5270) Datensatz arbeiten. Auf der Homepage finden Sie hierzu weitere Informationen. Der Datensatz stammt aus dem sozialwissenschaftlichen Bereich und ist gut aufgearbeitet. Die Methoden der Vorlesung können wir hier daher an einem echten Beispiel nachvollziehen. Dem [Codebook <i class="fas fa-external-link-alt"></i>](www/Codebook_Allbus2018.pdf) kann man hierbei Informationen zu den einzelnen Variablen entnehmen. Für genauere Informationen ist es auch immer hilfreich direkt in den [Fragebogen <i class="fas fa-external-link-alt"></i>](www/FB_ALLBUS2018.pdf) schauen zu können. Hier findet man dann auch den genauen Itemprompt ("Wie lautete nochmal die Frage?") und die genaue Variablenbezeichnung.
+
+Von der Homepage können wir direkt die Dimension oder Größe des Datensatzes entnehmen. Natürlich können wir uns darüber auch einfach selbst informieren über die Funktion `dim`.
+
+```{r data-dim, echo = TRUE}
+dim(data_allbus2018)
+```
+Es gab also 3477 Befragte von denen jeweils Informationen zu 708 Variablen existieren. Hierbei können bei einzelnen Personen auch informationen fehlen. Die sogenannten Missings werden in R als `NA` ("not available") gekennzeichnet.
+
+Machen Sie sich bitte mit der Dokumentation des Datensatzes vertraut und verwenden Sie z. B. die [Fragebogen <i class="fas fa-external-link-alt"></i>](www/FB_ALLBUS2018.pdf) Dokumentation für die folgenden Übungen.
+
+```{r datensatz_ex1, echo=FALSE}
+question("Die Befragten mussten zum Beispiel angeben, in welchem Jahr sie geboren sind. Wie wurde diese Variable benannt?",
+  answer("`year`"),
+  answer("`Jahr`"),
+  answer("`yborn`", correct = TRUE),
+  answer("`geb_jahr`"),
+  random_answer_order = TRUE,
+  allow_retry = TRUE
+)
+```
+
+Aus der Angabe des Geburtsmonats und des Geburtsjahres konnte man im Nachhinein das Alter der Befragten (zum Zeitpunkt der Durchführung) errechnen. Auch diese Information ist im Datensatz enthalten.
+```{r datensatz_ex2, echo=FALSE}
+question("Welche Variable gibt das Alter der Befragte an?",
+  answer("`Alter`"),
+  answer("`age`", correct = TRUE),
+  answer("`Age`"),
+  random_answer_order = TRUE,
+  allow_retry = TRUE
+)
+```
+
+### Teildatensatz
+
+Wenn man mit einem großen Datensatz wie dem Allbus 2018 arbeitet, ist es manchmal sinnvoll, sich Teile aus einem Datensatz auszuschneiden und in einem separaten Datensatz abzuspeichern. Das möchten wir für dieses Tutorium aus Gründen der besseren Übersicht machen. Die Vorgehensweise haben Sie im vorherigen Tutorial zur Einführung in R bereits unter der Rubrik **Selektieren von Dataframes** kennen gelernt. Über die Variablenbezeichungen der jeweiligen Spalten können wir nun spezielle Daten auswählen. Zunächst einmal interessieren wir uns nur für die Variablen Identifikationsnummer des Befragten (`respid`), Geschlecht `sex`, das Alter `age`, Wohngebiet (altes oder neues Bundesland) `eastwest`, wie oft eine Person pro Woche Tageszeitung liest (`lm14`), die Zugehörigkeit zu einer politischen Partei (`sm03`),  sowie einige interessante Informationen im Zusammenhang mit der Bundestagswahl 2017: Die Wahlabsicht einer bestimmten Partei (`pv01`), die Frage, ob eine Person an der Bundestagswahl teilgenommen hat (`pv03`), sowie die Frage nach der Zufriedenheit einer Person mit der aktuellen Bundesregierung (`ps01`).
+
+Diese Variablen selektieren wir nun aus dem Datensatz Allbus2018 in den Teildatensatz `data`. Für die Spalten/Variablen-Auswahl verwenden wir die Funktion `c()` (concatenate). Hierdurch können wir mehrere Angaben, in unserem Fall Spalten/Variablennamen kombinieren und dadurch diese gemeinsam im Datensatz auswählen. 
+
+```{r Datenauswahl, echo = TRUE, eval = FALSE}
+data <- data_allbus2018[,c("respid", "sex", "age", "eastwest", "lm14", "sm03","pv01", "pv03", "ps01")]
+```
+
+Wie erwartet hat der neue Datensatz `data` auch andere Dimensionen. Wir konnten also die Anzahl der Variablen (Spalten) von 708 auf 9 reduzieren.
+```{r, echo = TRUE}
+dim(data)
+```
+
+Lassen Sie sich nun die ersten 10 Zeilen von `data` anzeigen:
+
+*Notiz: Verwenden Sie die `head(..., n = 10) Funktion. Da die Ausgabe bei so vielen Befragen sehr lang wäre, kann man R sagen, dass nur die ersten n (hier n = 10) Zeilen angezeigt werden sollen. Sie können den Wert für n hierbei natürlich auch ändern.*
+
+```{r datensatz_ex4, exercise = TRUE}
+
+```
+```{r datensatz_ex4-solution}
+head(data, n = 10)
+```
+
+
+
+Erinnern Sie sich an den `$` Operator? Mit diesem können »benannte Subobjekte« selektiert werden. Sie können sich also zum Beispiel die Variable, die das Alter der Befragten enthält, auswählen und nur mit dieser Berechnungen anstellen oder sie sich einfach ansehen.
+Der folgende Code zeigt diese Variable an. Suchen Sie sich gerne auch andere Variablen aus und ändern Sie den Code so ab, dass Ihre gewünschte Variable angezeigt wird.
+
+```{r datensatz_ex3, exercise = TRUE}
+head(data$age, n = 5)
+```
+
+## Nominale und ordinalskalierte Variablen
+Im Folgenden möchten wir Ihnen dekriptivstatistische Grundlagen, sowie die Visualisierung für nominal- und ordinalskalierte Variablen vorstellen.
+
+
+### Nominalskalierte Variablen
+
+Die Variable `sex` ist eine typische Variable mit einer Nominalskala. Welche Struktur sie im Datensatz hinterlegt hat, kann man sich mit dem Befehl `class()` nochmals vergegenwärtigen. Der Befehl `levels()` zeigt die unterschiedlichen Ausprägungen der Variable an.
+
+```{r, echo = TRUE}
+class(data$sex)
+levels(data$sex)
+```
+
+In der Vorlesung haben Sie sich mit Häufigkeitstabellen beschäftigt. Wenn Sie nun die absoluten Häufigkeiten der Variable `sex` auszählen wollen, so können Sie dies einfach mittels der Funktion `table` tun und über `data$sex` direkt auf die Variable zugreifen.
+
+Beispiel:
+```{r, echo = TRUE}
+table(data$sex)
+```
+
+Ist man an relativen Häufigkeiten interessiert, so hilft der Befehl `prop.table()` weiter:
+
+```{r, echo = TRUE}
+prop.table(table(data$sex))
+```
+
+Alternativ könnte man sich die Häufigkeiten auch in Form eines Objektes direkt speichern. Hierzu müsste man die obigen Befehle einfach einem neuen Datenobjekt zuweisen (und sich dieses gleich ausgeben lassen):
+
+```{r, echo = TRUE}
+abs_H_sex <- table(data$sex)
+abs_H_sex
+rel_H_sex <- prop.table(table(data$sex))
+rel_H_sex
+```
+
+
+### Übung 1
+
+Bestimmen Sie für die Variable `sm03` (Zugehörigkeit zu einer Partei mit den Ausprägungen "keine Angabe", "ja", "nein") die absoluten sowie die relativen Häufigkeiten und speichern Sie diese gleich als Datenobjekt.
+
+```{r nom_ex1, exercise = TRUE, exercise.eval=FALSE, exercise.setup = "prepare-Bundestagswahl"}
+abs_H_sm03 <- table(...)
+abs_H_sm03
+rel_H_sm03 <- prop.table(table(...))
+rel_H_sm03
+```
+```{r nom_ex1-solution}
+abs_H_sm03 <- table(data$sm03)
+abs_H_sm03
+rel_H_sm03 <- prop.table(table(data$sm03))
+rel_H_sm03
+```
+
+### Graphische Darstellung von Häufigkeiten
+
+Möchte man nun Häufigkeiten graphisch z.B. in einem **Säulendiagramm** in R veranschaulichen, kann einem die Funktion `barplot` weiterhelfen. Sie benötigen dafür ein Datenobjekt, das die Häufigkeiten enthält, die sie abtragen wollen. Wir wollen dies nun am Beispiel der Variable `pv01` kennen lernen, für die wir zunächst die absoluten und relativen Häufigkeiten berechnen müssen.
+
+```{r graphics0, echo = TRUE, results = "hide"}
+abs_H_pv01 <- table(data$pv01)
+rel_H_pv01 <- prop.table(table(data$pv01))
+```
+Dann können wir mittels `barplot` das Säulendiagramm der absoluten Häufigkeiten erstellen:
+
+```{r graphics1, echo=TRUE, message = TRUE}
+barplot(abs_H_pv01)
+```
+
+Wie Sie sehen, ist dieses Diagramm noch etwas unausgereift: die Achsenbeschriftungen sind z.B. fehlerhaft. Diese können innerhalb der Funktion `barplot()`noch weiter spezifiziert werden. Mittels der Befehle `xlab` sowie `ylab`kann man auf beiden Achsen eine generelle Beschriftung einfügen, wenn dies sinnvoll ist. Die y-Achse soll mit "Absolute Häufigkeit" beschrieben werden, für die x-Achse ist hier keine Beschriftung notwendig. Ein Diagrammtitel kann mittels `main` vergeben werden und soll hier "Häufigkeitsverteilung" lauten. Die Funktion `las=2` dreht die Bezeichungen der einzelnen Parteien auf der x-Achse um 90 Grad und vereinfacht bei Variablen, die mehrere Kategorien haben, die Darstellung.
+
+
+```{r graphics2, echo=TRUE, message = TRUE}
+barplot(abs_H_pv01, ylab="Absolute Häufigkeit", main = "Häufigkeitsverteilung", las=2)
+```
+
+
+
+Relative Häufigkeiten werden oftmals auch in einem Kreisdiagramm dargestellt, da man die Proportionen (hier der Variable `Geschlecht`) der Häufigkeiten auf den ersten Blick gut erkennen kann. Hierzu verwendet man den Befehl `pie()`. Auch hier funktionieren die eben kennengelernten Spezifikationen. Z.B. eine Variablenbeschriftung ("Geschlecht") durch `xlab` erscheint hier sinnvoll.
+
+```{r graphics3, message = TRUE}
+pie(abs_H_sex, xlab="Geschlecht", main = "Häufigkeitsverteilung")
+```
+
+Über den Befehl `cl(...)` kann die Farbgestaltung angepasst werden . Im untenstehenden Beispiel wird das Kreisdiagramm entsprechend der zwei Kategorien rot und grün eingefärbt.
+
+```{r graphics4, message = TRUE}
+pie(abs_H_sex, xlab="Geschlecht", main = "Häufigkeitsverteilung", col = c("red", "green"))
+```
+
+### Übung 2
+
+Stellen Sie die absoluten Häufigkeiten der Variable `sm03` als Säulendiagramm dar, das sowohl geeignete Achsentitel ("absolute Häufigkeit" bzw. "Parteizugehörigkeit") sowie Farbabstufungen (z.B. gelb für "keine Angabe", rot für "ja", blau für "nein").
+
+```{r prepare-H_sm03}
+abs_H_sm03 <- table(data$sm03)
+rel_H_sm03 <- prop.table(table(data$sm03))
+rel_H_pv01 <- prop.table(table(data$pv01))
+```
+```{r nom_ex2, exercise = TRUE, exercise.eval=FALSE, exercise.setup = "prepare-H_sm03"}
+barplot(..., xlab="...", ylab="...", main = "...", col = c("...", "...", "..."))
+```
+```{r nom_ex2-solution}
+barplot(abs_H_sm03, xlab="Parteizugehörigkeit", ylab="absolute Häufigkeit", main = "Häufigkeitsverteilung", col = c("yellow","red", "blue"))
+```
+
+### Übung 3
+
+Stellen Sie die relativen Häufigkeiten der Variable `sm03` sowie `pv01`als Kreisdiagramm dar. *Hinweis: Sie können dazu auf die bereits berechneten relativen Häufigkeiten `rel_H_sm03` sowie `rel_H_pv01` zurückgreifen. Eine Farbauswahl müssen sie nicht treffen.*
+
+```{r nom_ex3, exercise = TRUE, exercise.eval=FALSE, exercise.setup = "prepare-H_sm03"}
+pie(...)
+pie(...)
+```
+```{r nom_ex3-solution}
+pie(rel_H_sm03, main = "Parteizugehörigkeit")
+pie(rel_H_pv01, main = "Wahlabsicht einer bestimmten Partei")
+```
+
+Wie Sie am letzten Schaubild sehen können, ist manchmal ein Kreisdiagramm mit vielen nur wenig vorkommenden Ausprägungen (z.B. eine kleine Partei oder Keine Angabe) nur teilweise sinnvoll. Hier bietet es sich ggf. an, einzelne Ausprägungen aus der Analyse auszuschließen, bevor man ein Kreisdiagramm erstellt. Wie man dies in R umsetzen könnte, werden Sie am Ende des Tutoriums unter **Fallauswahl und Unterscheidung** noch kennenlernen.
+
+
+### Maße der zentralen Tendenz
+
+Neben der graphischen Darstellung von Häufigkeiten geben auch die **Maße der zentralen Tendenz** eine schnelle Information über die Werteverteilung einer Variablen. Da sich nominalskalierte Variablen dadurch auszeichnen, dass ihre Kategorien nicht in einer Rangfolge, sondern völlig gleichwertig zu einander stehen, sind die Möglichkeiten der Angabe von Maßen der zentralen Tendenz beschränkt. Für nominalskalierte Variablen eignet sich hier der *Modus (Modalwert)*.
+
+**Der Modus (Modalwert)**
+
+> Der Modus (oder Modalwert) entspricht dem Wert derjenigen Kategorie, die am häufigsten vorkommt. 
+
+Für diesen gibt es in R keinen separaten Befehl, man kann ihn aber einfach ableiten aus der Berechnung der absoluten Häufigkeiten (siehe z.B. in der Übung 1), die wir bereits kennen gelernt haben.
+
+Für die Variable `sex` folgt also der Modus mit der Berechnung:
+
+```{r, echo = TRUE}
+table(data$sex)
+```
+Der Modus ist also die Kategorie "MANN", es kommen am meisten Männer im Datensatz vor.
+
+### Übung 4
+
+Bestimmen Sie den Modus für die Variable `eastwest`("Alte Bundeskaender" oder "Neue Bundeslaender"), sowie für `pv01` (Wahlabsicht einer bestimmten Partei). Anschließend können Sie damit die untenstehende Frage beantworten.
+
+```{r nom_ex4, exercise = TRUE, exercise.eval=FALSE}
+
+```
+
+```{r nom_ex4-solution}
+table(data$eastwest)
+table(data$pv01)
+```
+
+```{r nom_ex5, echo = FALSE}
+question("Welche der folgenden Aussagen sind korrekt?",
+         answer("`Die meisten Personen im Datensatz leben in den alten Bundesländern (Kategorie 2)`", correct = TRUE),
+         answer("`Der Modus von eastwest ist die Kategorie Neue Bundeslaender`"),
+         answer("`Genau 553 Personen würden die CDU wählen`"),
+         answer("`Der Modus von pv01 ist die Kategorie CDU`", correct = TRUE),
+         answer("`Der Modus von pv01 ist die Kategorie SPD`"),
+         allow_retry = TRUE
+)
+```
+
+### Ordinalskalierte Variablen
+
+Ordinalskalierte Variablen unterscheiden sich von nominalskalierten hauptsächlich dadurch, dass zwischen den einzelnen Kategorien eine Rangfolge besteht. Als **Maß der zentralen Tendenz** haben Sie für diese Art von Variablen, den *Median* kennen gelernt, welcher die Mitte einer Rangfolge bestimmt.
+
+**Der Median**
+
+> Der Median ist der Wert, für den gilt:
+(1) Mindestens 50% der Daten sind kleiner oder gleich dem Median.
+(2) Mindestens 50% der Daten sind größer oder gleich dem Median.
+
+Zur Berechnung des Median in R hilft der Befehl `median()`. Aus einem gegeben Vektor kann man damit recht einfach den Median einer Auflistung berechnen.
+
+```{r, echo = TRUE}
+Vektor_geradeAnzahl <- c(1,2,3,4,5,6)
+Vektor_ungeradeAnzahl <- c(1,2,3,4,5,6,7)
+median(Vektor_geradeAnzahl)
+median(Vektor_ungeradeAnzahl)
+```
+
+Ein **Streuungsmaß** für ordinalskalierte Variablen ist der *Interquartilsbereich*, den Sie auch schon aus der Vorlesung kennen.
+
+**Der Interquartilsbereich**
+
+> Der Interquartilsbereich beschreibt den Wertebereich zwischen dem ersten und dritten Quartil. Die Grenzen für diesen Bereich lassen sich bestimmen, in dem man das erste Quartil (25%-Quantil) und das dritte Quartil (75%-Quantil) einer Rangskala.
+
+Die Berechnung in R erfolgt mithilfe des Befehles `quantile(x,0.25)` bzw. `quantile(x,0.75)`.
+
+Für den Vektor `x_100`, der die ganzzahligen Werte von 1 bis 100 enthält, 
+```{r, echo = TRUE}
+x_100 <- 1:100
+```
+berechnet man die beiden Grenzen des Interquartilsbereichs damit über
+
+```{r, echo = TRUE}
+quantile(x_100,0.25)
+quantile(x_100,0.75)
+```
+
+Beispiel: Die Variable `lm14` beschreibt die Häufigkeit, wie oft die Personen im Datensatz pro Woche Zeitung lesen. Sie ist im Datensatz als `numeric` gespeichert. Dies ist erforderlich, wenn man von dieser Variable den Median berechnen möchte.
+```{r, echo = TRUE}
+class(data$lm14)
+```
+
+Als Median für `lm14` ergibt sich nun:
+
+```{r, echo = TRUE}
+median(data$lm14, na.rm = TRUE)
+```
+*Hinweis: Der zusätzliche Befehl `na.rm = TRUE` ist hier notwendig, weil auch manche Personen zu der Frage keine Angabe gemacht haben. Um diese auszuschließen, muss dieser Befehl gesetzt werden (das Unterdrücken fehlender Werte wird damit eingeschaltet). Mehr dazu kann man auch über die Hilfe in R unter `?median` erfahren, bzw. später in diesem Tutorium erfahren.*
+
+Für die Grenzen des Interquartilsbereichs ergibt sich
+```{r, echo = TRUE}
+quantile(data$lm14,0.25,na.rm = TRUE)
+quantile(data$lm14,0.75,na.rm = TRUE)
+```
+
+### Übung 1
+
+Die Variable `ps01` beschreibt die Zufriedenheit der befragten Personen mit der aktuellen Bundesregierung vor der Bundestagswahl 2017 auf einer Skala von "1" = "sehr zufrieden" bis "6" = "sehr unzufrieden".
+Berechnen Sie für `ps01` Median und die Grenzen für den Interquartilsbereich.
+
+```{r ord_ex1, exercise = TRUE, exercise.eval=FALSE}
+
+```
+
+
+```{r ord_ex1-solution}
+median(data$ps01, na.rm = TRUE)
+quantile(data$ps01,0.25,na.rm = TRUE)
+quantile(data$ps01,0.75,na.rm = TRUE)
+```
+
+### Übung 2
+
+Der Vektor mit dem Namen `uebung2` enthält von 50 fiktiven Abiturientinnen und Abiturienten die Noten der letzten Mathematikklausur (Punktesystem von 1 bis 15). Schauen Sie sich zunächst den Vektor an und lösen Sie dann die untenstehende Aufgabe, in dem Sie die erforderlichen Berechnungen direkt im Feld unten durchführen.
+
+```{r prepare-uebung2, include = FALSE}
+uebung2 <- c(7, 9, 1, 5, 15, 12, 15, 7, 9, 7, 9, 11, 5, 5, 1, 6, 7, 7, 7, 9, 8, 12, 11, 3, 2, 3, 11, 1, 6, 2, 9, 8, 3, 8, 6, 14, 11, 3, 6, 5, 15, 15, 10, 6, 14, 13, 13, 13, 10, 7)
+```
+
+```{r ord_ex2, exercise = TRUE, exercise.eval=FALSE, exercise.setup = "prepare-uebung2"}
+
+```
+
+```{r ord_ex2-solution}
+uebung2
+table(uebung2)
+median(uebung2)
+quantile(uebung2,0.25,na.rm = TRUE)
+quantile(uebung2,0.75,na.rm = TRUE)
+```
+
+
+Aufgabe:
+```{r ord_ex3, echo=FALSE}
+question("Welche der folgenden Aussagen trifft zu?",
+  answer('`Der Modus von uebung2 ist 7 `', correct = TRUE),
+  answer('`Die häufigste Merkmaksausprägung von uebung2 ist 6`'),
+  answer('`Der Median des Vektors ist 7`'),
+  answer('`Der Median von uebung2 ist 7.5`', correct = TRUE),
+  answer('`Modus und Median fallen auf denselben Wert`'),
+  answer('`Der Interquartilsbereich deckt den Median ab`', correct = TRUE),
+  answer('`Die obere Grenze des Interquartilsbereichs ist 11`', correct = TRUE),
+  answer('`Die untere Grenze des Interquartilsbereichs ist 4`'),
+  random_answer_order = TRUE,
+  allow_retry = TRUE
+)
+```
+
+## Metrische Variablen
+Zu Beginn des Tutoriums haben Sie bereits Angaben zum Alter der befragen Personen gefunden. Wie Sie nun wissen, ist diese Variable als `age` kodiert. Auf die Variable als Ganze können wir im gesamten Datensatz zugreifen (`data_allbus2018$age`), da wir sie aber auch in unserem Teildatensatz vorliegen haben, werden wir mit diesem weiterarbeiten und `data$age` verwenden. Sie ist eine numerische / metrische Variable und eignet sich deshalb gut, um die Methoden für metrische Variablen aus der Vorlesung nachzuvollziehen.
+
+### Visualisierung
+Zur Visualisierung metrischer Variablen kann man sich auch eine Art Häufigkeitsverteilung anzeigen lassen. Dazu müssem wir allerdings ein paar Vorüberlegungen anstellen. Nehmen wir an, Sie würden sich für das Gewicht der Befragten interessieren. In einem Häufigkeits-Plot möchten Sie nun anzeigen, wieviele Personen ein bestimmtes Gewicht aufweisen. Sie haben also zum Beispiel zwei Personen, die 75 kg wiegen. Dies zeigt Ihnen die Höhe des Balkens auch an. Nun handelt es sich aber beim Gewicht um eine metrische Variable. Es ist also durchaus möglich, dass Sie das Gewicht genauer kennen, zum Beispiel bis zur zweiten Nachkommastelle. Nun erhalten Sie ein Schaubild das Ihnen eine Person mit 75,3 kg und eine Person mit 75,8 kg anzeigt. Je nachdem wie genau Ihre Variable aufgelöst ist, verliert die Art der Visualisierung dadurch ihre Aussagekraft, da es sehr unwahrscheinlich ist, dass die Befragten eine, bis auf mehrere Nachkommastellen, gleiche Ausprägung aufweisen.
+
+In einem Histogramm umgeht man das Problem, indem man verschiedene Bereiche zusammenfasst und alle Personen als gleich wertet, die in so einen Bereich fallen. Schauen wir uns einmal ein Histogramm für das Alter der Befragten an.
+
+```{r hist_age, echo = FALSE}
+hist(data$age,
+     main = "Histogramm - Alter",
+    xlab = "Alter",
+    ylab = "Haeufigkeit"
+    )
+```
+
+R unterteilt hierbei das Alter automatisch in verschiedene Bereiche (sogenannte `breaks`, hier in Intervalle von 5 Jahren).
+
+Sie müssen hierbei die Bereiche nicht selbst wählen (sofern dies keine weitere inhaltliche Bedeutung hat). Sie können R auch einfach sagen, wieviele Bereiche Sie verwenden möchten.
+
+```{r echo = FALSE}
+sliderInput("breaks", label = "Anzahl der Bereiche:",
+              min = 10, max = 80, value = 1, step = 10)
+plotOutput('histPlot')
+```
+```{r, context="server"}
+output$histPlot <- renderPlot({
+plot(hist(data$age, breaks = input$breaks,
+     main = "Histogramm - Alter",
+    xlab = "Alter",
+    ylab = "Haeufigkeit"))
+})
+
+```
+
+Die Funktion zum Erstellen eines solchen Histogrammes können Sie im nachfolgenden Fenster nachvollziehen. Mit `?hist` können sie jederzeit auch nachsehen, welche Optionen hierbei eingestellt werden können. Im folgenden Code haben wir z.B. den Titel des Plots mit `main = "..."`, die x-Achsenbeschriftung mit `xlab = "..."` und die y-Achsenbeschriftung mit `ylab = "..."` verändert. Die Anzahl der Bereiche (bzw. der Unterteilungen) kann über `breaks = ...` eingestellt werden. Sie können gerne den Code veränderen und überprüfen, was dies bewirkt. Verändern Sie z.B. die Anzahl der `breaks`.
+
+```{r hist_age_ex1, exercise = TRUE}
+hist(data$age,
+    breaks = 40,
+    main = "Histogramm - Alter",
+    xlab = "Alter",
+    ylab = "Haeufigkeit"
+    )
+```
+
+
+Wie in der Vorlesung gesehen, kann man die Verteilung einer metrischen Variable auch als Dichtekurve darstellen. Sie werden später noch mehr über Verteilungsfunktionen lernen. Hier also zunächst nur zur Veranschaulichung.
+
+```{r test, echo = TRUE}
+plot(density(data$age, na.rm=T),
+     main = "Verteilungsfunktion - Alter",
+     xlab = "Alter",
+     ylab = "Dichte")
+```
+
+### Kennwerte der zentralen Tendenz
+**Der Mittelwert $\bar{x}$**
+
+In der Vorlesung haben Sie verschiedene Kennwerte der zentralen Tendenz kennengelernt. Diese sind wichtig, um eine Variable zu beschreiben. Zum Beispiel möchten Sie wissen, wie alt Ihre Teilnehmenden denn durchschnittlich / im Schnitt / im Mittel sind.
+
+Hierfür eigenet sich der *Mittelwert* der (metrischen) Variable
+
+> Arithmetisches Mittel: $\bar{x} = \frac{\sum_{m=1}^n{x_m}}{n}$
+
+Schauen wir uns diese Formel etwas genauer an. $\bar{x}$ ist hierbei das Symbol für den Mittelwert der Variablen $x$ (Konvention). Die rechte Seite der Formel entspricht dem gleichen Vorgehen, das Sie auch verwendet haben, um Ihren Notendurchschnitt in der Schule aus mehreren Klassenarbeiten zu berechnet. Sie haben alle Noten von z.B. 6 Klassenarbeiten zusammengezählt und das Ergebnis durch die Anzahl der Klassenarbeiten (hier 6) geteilt. Dieses Vorgehen können wir hier übersetzten. Das Summensymbol $\sum$ bedeutet, dass eine Summe gebildet wird. Aufsummiert wird, was dabei dahinter steht, hier also $x_m$. $m$ ist hierbei ein Index der sich laufend verändert. Wie er sich verändert, ist am Summensymbol abzulesen. Bei $\sum_{m=1}^n$ startet der Wert für $m$ bei 1 (von $m=1$) und läuft nach oben bis $n$. Zum Beispiel $\sum_{m=1}^3 x_m = x_1 + x_2 + x_3$. In unserem Fall steht jedes $m$ für eine Person (statt z.B. für Klassenarbeit Nr. 3, bei $m=3$) und somit steht jedes $x_m$ für den Wert der Variablen dieser Person (statt für die Note in der 3. Klassenarbeit). $n$ steht für die Anzahl der Personen (statt für die Anzahl der Klassenarbeiten).
+Die Werte aller Personen aufsummiert und dann geteilt durch die Anzahl der Personen ergibt unseren Mittelwert.
+
+In R müssen wir uns nicht so viel Mühe geben, denn hierfür steht uns die Funktion `mean()` (Mittelwert) zur Verfügung. Bei einer Variablen `x` ergibt also `mean(x)` das nach obiger Formel berechnete Ergebnis.
+
+***Achtung** Möchte man alle Werte einer Variablen in eine Rechnung mit einbeziehen, sollte man sich sicher sein, dass auch alle Werte vorhanden sind. Ist dies nicht der Fall, gibt es also Personen mit Missings (mit dem Wert `NA`), so kann R die Rechnung nicht durchführen. Hierbei kann man sich mit der Option `na.rm = TRUE` behelfen (NA remove wird eingeschaltet). Die Option ist für viele Funktionen vorhanden und wird mit `Funktionsname(..., na.rm = TRUE)` verwendet. Hierbei werden dann für die Rechnung einfach alle Personen, die ein Missing aufweisen, ignoriert.
+
+### Übung 1
+Berechnen Sie den Mittelwert des Alters der befragten Personen. (Variable `data$age`)
+
+```{r mean_ex1, exercise = TRUE}
+mean(..., na.rm = TRUE)
+```
+
+
+### Streuungskennwerte
+**Die Varianz $s_x^2$**
+
+> Varianz: $s_x^2 = \frac{\sum_{m=1}^n (x_m - \bar{x})^2}{n}$
+
+Wenn wir die Formel genau betrachten, erkennen wir vieles aus der Formel für den Mittelwert wieder. Das ist auch kein Zufall und wir kommen der Sache näher, wenn wir die Varianz als *mittlere quadrierte Abweichung vom Mittelwert* bezeichnen. Wir berechnen also wieder einen Mittelwert, aber wovon? Starten wir mit der *Abweichung vom Mittelwert* einer Person. Die Alters-Variable hat (über alle Personen hinweg) einen Mittelwert. Es gibt nun Personen, die jünger als der Mittelwert sind, ebenso wie Personen, die älter als dieser Wert sind. Jede einzelne Person hat also eine eigene *Abweichung vom Mittelwert*. Bei dieser Abweichung können wir uns auch Fragen zur zentralen Tendenz stellen, was dazu führt, dass wir den Mittelwert der einzelnen Abweichungen berechnen können. Was sollen aber nun diese Quadrate und diese *quadrierte* Abweichung? Stellen Sie sich vor Person 1 ist 20 Jahre jünger als der Mittelwert, Person 2 ist 20 Jahre älter als dieser. Vergleichen wir deren Alter mit dem Mittelwert, sehen wir, dass beide 20 Jahre *weit weg* sind. Wir möchten also beide Abweichungen als gleich ansehen. Wenn wir uns aber den entsprechenden Teil der Formel $x_m - \bar{x}$ ansehen, stellen wir fest, dass Person 1 eine Abweichung von $-20$ und Person 2 von $+20$ erhält, obwohl wir beide Abweichungen als gleich betrachten möchten. Eine Möglichkeit das Vorzeichen "los zu werden", ist das Quadrieren der Werte ($- * - = +$). Somit erhalten wir für beide Personen die gleiche quadratische Abweichung von $400$. Diese quadrierten Werte jeder Person können wir jetzt verwenden, um daraus einen Mittelwert, die *mittlere quadrierte Abweichung vom Mittelwert* zu berechnen. Hierbei steht wieder jedes $m$ für eine Person und $n$ gibt die Anzahl der Personen an.
+
+*Notiz: Historisch gesehen gibt es je nach Herkunft auch andere Gründe für das Quadrieren der Abstände. Die Unabhängigkeit vom Vorzeichen ist hierbei aber eine leichte Interpretation und eine gute Erinnerungshilfe.*
+
+Auch für die Varianz stellt R uns eine Funktion `var()` zur Verfügung. Wir müssen also auch hier nicht weiter die Formel bemühen. Die Formel zu kennen ist dennoch sehr wichtig, da sie wichtige Informationen darüber enthält, was die Varianz eigentlich ist.
+
+### Übung 2
+Berechnen Sie nun auch die Varianz des Alters der Teilnehmer.
+
+***Achtung** Aus an dieser Stelle noch nicht weiter erklärbaren Gründen wird bei der Varianz in manchen Fällen nicht durch die Teilnehmerzahl $n$ geteilt, sondern durch $n-1$. An dieser Stelle ist nur wichtig zu wissen, dass R bei der bereitgestellten Funktion `var()` die Berechnungsart über $n-1$ verwendet. Daher können sich unterschiedliche Ergebnisse ergeben, zum Beispiel im Vergleich zu von Hand berechneten Werten.*
+
+```{r mean_ex2, exercise = TRUE}
+var(..., na.rm = TRUE)
+```
+
+**Standardabweichung**
+
+Was bedeutet aber der Wert der Varianz? Und was soll eine *quadrierte Abweichung vom Mittelwert* von z.B. $400$ aussagen, wo der Wert $400$ ja eher wenig mit dem Alter zu tun hat? Einerseits hat uns das Quadrieren der Werte für das Vorzeichenproblem genützt, andererseits scheint es jetzt dazu zu führen, dass die Werte schwer zu interpretieren sind im Vergleich zu der eigentlichen Skala (des Alters). Daher wird eine leichtere Interpretation dadurch erreicht, dass man das Quadrieren durch Wurzel-Ziehen wieder rückgängig macht. Diee Zahlenwerte gehen damit wieder in einen interpretierfährigen Bereich über und das Vorzeichenproblem bleibt dadurch trotzdem gelöst. Denken sie zum Beispiel an $-2 * -2 = +4$ und $\sqrt{+4}=+2$).
+
+> Standardabweichung: $s_x = \sqrt{s_x^2} = \sqrt{\frac{\sum_{m=1}^n (x_m - \bar{x})^2}{n}}$
+
+### Übung 3
+Die Funktion für die Standardabweichung in R lautet `sd()` (standard deviation). Berechnen Sie die Standardabweichung des Alters.
+***Achtung** Auch hier gilt der obige Hinweis zur Varianz. R berechnet erst die Varianz in der Version mit $n-1$ und daraus dann die Standardabweichung über `sd()`.*
+```{r mean_ex3, exercise = TRUE}
+sd(..., na.rm = TRUE)
+```
+
+## Fallauswahl und Unterscheidung
+Für viele Fragestellungen ist es nötig eine Fallauswahl zu Treffen. Zum Beispiel möchten Sie nur die Männer / nur die Frauen beschreiben, oder diese miteinander vergleichen. Ebenso interessant kann die Fallauswahl zum Beispiel nach verschiedenen Schularten, verschiedenen Studienfächern etc. sein.
+
+Wie macht man das nun in R? Grundsätzlich gibt es hier zwei Methoden, die beide gelegentlich angewendet werden müssen. Es ergibt daher Sinn, sich mit beiden vertraut zu machen.
+
+### Teilmengen (subsets) oder "den Datensatz wirklich trennen"
+Grundsätzlich können sie den Datensatz nach Ihrem Kriterium trennen, um z.B. einen Datensatz mit nur Frauen und einen mit nur Männern zu erhalten (dies können Sie natürlich machen, ohne den Originaldatensatz zu verlieren).
+
+Die function `subset()` kann uns hierbei helfen. Sie wird folgendermaßen angewendet:
+`subset(Name-Originaldatensatz, Auswahlkriterium)`
+
+Der Name des Originaldatensatzes ist meist klar, daher muss man sich nur über das *Auswahlkriterium* Gedanken machen. Eine einfache Möglichkeit besteht darin, dass man erst die Variable benennt, nach der man trennen möchte. Machen wir das am Beispiel des Geschlechts der befragten Personen (zur Erinnerung: `sex` gibt das Geschlacht an). Die Variable, nach der getrennt werden soll, kann also über `data$sex` ausgewählt werden. Nun fehlt nur noch die Angabe nach welchem Kriterium (in dieser Variable) ausgewählt werden soll. Ziel ist hierbei eine Aussage wie »wähle alle Fälle/Personen aus, für die gilt, dass sie bei `data$sex` den Eintrag `??` haben.«
+
+Um die Fragezeichen zu ersetzen, ist es wichtig zu wissen, wie die »levels« des (Faktors) Geschlechts benannt sind (also welches Zeichen, Symbol, Wort, Zahl, ... steht denn in den Daten für Mann, bzw. Frau?). Hier kann man sich zum einen einen Teil des Vektors (zum Beispiel wieder mit `head(...)`) ausgeben lassen. Manchmal ist das aber wenig hilfreich. Hier kann man sich dann über `str(...)` helfen.
+
+Verwenden Sie `str()`, um sich Informationen über `data$sex` anzeigen zu lassen.
+
+```{r sub_ex1, exercise = TRUE}
+str(...)
+```
+
+Was haben Sie herausgefunden?
+
+```{r sub_ex2, echo=FALSE}
+question("Innerhalb der Variablen erkennt man Frauen an dem Eintrag...",
+  answer('`"w"`'),
+  answer('`"f"`'),
+  answer('`"2"`'),
+  answer('`"FRAU"`', correct = TRUE),
+  answer('`"Frau"`'),
+  random_answer_order = TRUE,
+  allow_retry = TRUE
+)
+```
+
+Nun können wir also z.B. die männlichen Befragten über
+`data$sex == "MANN"`
+auswählen (erinnern Sie sich an die Bedeutung der doppelten und einfachen Gleichheitszeichen?).
+Zusammengesetzt sieht unsere `subset()` Funktion für die Auswahl der Männer nun also so aus
+`subset(data, data$sex == "MANN")`
+
+Möchten Sie nun Berechnungen nur für die männlichen Teilnehmer durchführen, haben Sie folgende Möglichkeiten:
+
+**1.** Wenn Sie mehrere Berechnungen durchführen möchten, ergibt es Sinn die Auswahl nicht jedesmal treffen zu müssen. Dann können Sie den Datensatz der nur die Männer enthält, unter einem beliebigen Namen (z.B. »data_men«) speichern und diesen immer wieder verwenden:
+
+* `data_men <- subset(data, data$sex == "MANN")`
+* Mittelwert des Alters: `mean(data_men$age, na.rm = TRUE)`
+* Standardabweichung des Alters: `sd(data_men$age, na.rm = TRUE)`
+
+**2.** Möchten Sie die Männer nur wenige Male oder nur in einer Funktion verwenden, können Sie auch auf das Speichern verzichten:
+
+* `mean(subset(data, data$sex == "MANN")$age, na.rm = TRUE)`
+* `sd(subset(data, data$sex == "MANN")$age, na.rm = TRUE)`
+
+### Übung 1
+
+Berechnen Sie auf diese Art den Mittelwert des Alters der Frauen
+```{r sub_ex3, exercise = TRUE}
+mean(subset(...,... == ...)$..., na.rm = TRUE)
+```
+```{r sub_ex3-solution}
+mean(subset(data,data$sex == "FRAU")$age, na.rm = TRUE)
+```
+
+### Berechnungen ohne den Datensatz zu trennen
+Für verschiedenen Funktionen stellt R auch eine Methode bereit, diese nach Fällen getrennt anzuwenden. Sehr hilfreich hierbei ist die Funktion `tapply()`. Für unseren Zweck sieht die Anwendung wie folgt aus:
+`tapply(Zu-berechnende-Variable, Zu-trennende-Variable, Funktion)`
+
+Es geht also wieder erst um die richtige Auswahl und Benennung der Variablen. Möchten wir eine Funktion (wie `mean()`) auf das Alter anwenden, wählen wir erneut `data$age`. Trennen möchten wir nach dem Geschlecht, also `data$sex`. Hierbei ist darauf zu achten, dass weder "MANN", noch "FRAU" angegeben wird. R sucht nach allen verschiedenen Ausprägungen des Faktors und behandelt jede davon als Teilmenge.
+
+Den Mittelwert des Alters, getrennt nach Geschlecht können wir damit folgendermaßen berechnen.
+```{r, echo = TRUE}
+tapply(data$age, data$sex, mean, na.rm = TRUE)
+```
+
+### Übung 2
+
+Berechnen Sie auf diese Weise die Standardabweichung des Alters getrennt nach dem Geschlecht:
+```{r sub_ex4, exercise = TRUE}
+tapply(... , ... , ... , ...)
+```
+```{r sub_ex4-solution}
+tapply(data$age, data$sex, sd, na.rm = TRUE)
+```
+
+
+
+
+
+
